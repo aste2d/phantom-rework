@@ -1,0 +1,36 @@
+plugins { id 'net.fabricmc.fabric-loom' version '1.19.7' }
+version = '0.1.0-alpha.10+26.3'
+group = 'uk.aste'
+base { archivesName = 'phantom-rework' }
+repositories { mavenCentral() }
+dependencies {
+    minecraft 'com.mojang:minecraft:26.3'
+    implementation 'net.fabricmc:fabric-loader:0.20.1'
+    include implementation('net.fabricmc.fabric-api:fabric-api-base:2.1.0+83db0abb5d')
+    include implementation('net.fabricmc.fabric-api:fabric-command-api-v2:3.1.2+fcdff87f5d')
+    include implementation('net.fabricmc.fabric-api:fabric-lifecycle-events-v1:4.1.9+ffef5f675d')
+    include implementation('net.fabricmc.fabric-api:fabric-resource-loader-v1:3.1.2+5d24f3835d')
+}
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    withSourcesJar()
+}
+loom { accessWidenerPath = file('src/main/resources/phantom-rework.accesswidener') }
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand version: project.version }
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+sourceSets {
+    smoke {
+        compileClasspath += sourceSets.main.output + configurations.compileClasspath
+        runtimeClasspath += output + compileClasspath
+    }
+}
+tasks.register('smokeJar', Jar) {
+    dependsOn tasks.named('smokeClasses')
+    archiveFileName = 'phantom-rework-smoke.jar'
+    destinationDirectory = layout.buildDirectory.dir('smoke')
+    from sourceSets.smoke.output
+}

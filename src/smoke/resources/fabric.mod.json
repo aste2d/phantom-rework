@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"phantom_rework_smoke","version":"1","name":"Phantom Rework integration tests","environment":"server","entrypoints":{"main":["uk.aste.phantom.test.SmokeTest"]},"depends":{"phantom_rework":"*"}}

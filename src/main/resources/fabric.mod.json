@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "phantom_rework",
+  "version": "${version}",
+  "name": "Phantom Rework",
+  "description": "Neutral phantom hunting packs, aerial throws and transport.",
+  "authors": ["aste"],
+  "environment": "*",
+  "entrypoints": {"main": ["uk.aste.phantom.PhantomRework"]},
+  "mixins": ["phantom-rework.mixins.json"],
+  "accessWidener": "phantom-rework.accesswidener",
+  "depends": {"fabricloader": ">=0.20.1", "minecraft": "26.3", "java": ">=25"}
+}

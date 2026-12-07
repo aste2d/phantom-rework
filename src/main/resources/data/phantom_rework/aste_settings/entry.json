@@ -1,0 +1,10 @@
+{
+  "project": "aste:loaded/phantom_rework",
+  "icon": "minecraft:phantom_membrane",
+  "label": {
+    "en_us": "Phantom Rework settings",
+    "zh_cn": "\u5e7b\u7ffc\u91cd\u505a\u8bbe\u7f6e"
+  },
+  "objective": "phantom_menu",
+  "scope": "server"
+}

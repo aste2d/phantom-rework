@@ -1,0 +1,23 @@
+{
+  "required": true,
+  "package": "uk.aste.phantom.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "PhantomMixin",
+    "StrategyMixin",
+    "SweepMixin",
+    "CircleMixin",
+    "MoveMixin",
+    "PlayerMixin",
+    "LivingMixin",
+    "ItemMixin",
+    "EntityMixin",
+    "MobMixin",
+    "KqcSettingsMixin",
+    "PlayerDamageMixin",
+    "SpawnHealthMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

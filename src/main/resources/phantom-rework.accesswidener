@@ -1,0 +1,9 @@
+accessWidener v2 official
+accessible class net/minecraft/world/entity/monster/Phantom$AttackPhase
+accessible field net/minecraft/world/entity/monster/Phantom attackPhase Lnet/minecraft/world/entity/monster/Phantom$AttackPhase;
+accessible field net/minecraft/world/entity/monster/Phantom moveTargetPoint Lnet/minecraft/world/phys/Vec3;
+accessible field net/minecraft/world/entity/monster/Phantom anchorPoint Lnet/minecraft/core/BlockPos;
+accessible field net/minecraft/world/entity/Mob goalSelector Lnet/minecraft/world/entity/ai/goal/GoalSelector;
+accessible field net/minecraft/world/entity/Mob targetSelector Lnet/minecraft/world/entity/ai/goal/GoalSelector;
+accessible field net/minecraft/world/entity/ai/goal/target/NearestAttackableTargetGoal targetType Ljava/lang/Class;
+accessible field net/minecraft/world/entity/ai/goal/target/NearestAttackableTargetGoal targetConditions Lnet/minecraft/world/entity/ai/targeting/TargetingConditions;
