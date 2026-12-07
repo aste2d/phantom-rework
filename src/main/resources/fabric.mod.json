@@ -4,10 +4,28 @@
   "version": "${version}",
   "name": "Phantom Rework",
   "description": "Neutral phantom hunting packs, aerial throws and transport.",
-  "authors": ["aste"],
+  "authors": [
+    "aste"
+  ],
   "environment": "*",
-  "entrypoints": {"main": ["uk.aste.phantom.PhantomRework"]},
-  "mixins": ["phantom-rework.mixins.json"],
+  "entrypoints": {
+    "main": [
+      "uk.aste.phantom.PhantomRework"
+    ]
+  },
+  "mixins": [
+    "phantom-rework.mixins.json"
+  ],
   "accessWidener": "phantom-rework.accesswidener",
-  "depends": {"fabricloader": ">=0.20.1", "minecraft": "26.3", "java": ">=25"}
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.3",
+    "java": ">=25"
+  },
+  "license": "All-Rights-Reserved",
+  "contact": {
+    "homepage": "https://modrinth.com/mod/phantom-rework",
+    "sources": "https://github.com/aste2d/phantom-rework",
+    "issues": "https://github.com/aste2d/phantom-rework/issues"
+  }
 }
