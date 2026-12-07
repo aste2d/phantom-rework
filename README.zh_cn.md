@@ -8,9 +8,9 @@
 
 **仅需服务端安装，原版客户端即可加入。** 当前为 Alpha 版本，支持 Minecraft Java 26.3 / Fabric。
 
-![大幻翼抓取并投下玩家](docs/media/player-throw.webp)
+![大幻翼抓取玩家](docs/media/cover-hq.webp)
 
-[观看有声录像](docs/media/player-throw.mp4)。演示使用困难预设、25 天未睡觉统计。
+[观看有声录像](docs/media/cover-hq.mp4)。
 
 ## 中立猎群
 
@@ -62,6 +62,10 @@
 投技开始后，进度保持满值，直到释放时清空。被携带者不能用普通近战直接攻击携带自己的幻翼；其他玩家仍可攻击它，荆棘等被动反伤也仍然有效。幻翼死亡会释放乘客，坠落伤害从释放位置重新计算。
 
 ![玩家的蓝色投技标记环](docs/media/throw-warning.jpg)
+
+![大幻翼抓取并投下玩家](docs/media/player-throw.webp)
+
+[观看有声录像](docs/media/player-throw.mp4)。演示使用困难预设、25 天未睡觉统计。
 
 ### 头盔与坠落保护
 

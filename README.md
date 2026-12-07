@@ -8,9 +8,9 @@ Phantoms become neutral hunting packs that feed on rotten flesh. Staying awake s
 
 **Server-side installation. Vanilla clients supported.** Currently available as an Alpha for Minecraft Java 26.3 / Fabric.
 
-![A large phantom lifts and drops a player](docs/media/player-throw.webp)
+![A large phantom grabbing a player](docs/media/cover-hq.webp)
 
-[Video with sound](docs/media/player-throw.mp4). This demonstration uses the Hard preset and 25 days without rest.
+[Video with sound](docs/media/cover-hq.mp4).
 
 ## Hunting packs
 
@@ -58,6 +58,10 @@ A blue ring appears at 80 points. At 90, a nearby large phantom capable of throw
 - **Sleep or die:** clears the throw meter.
 
 During a throw, the meter stays full until release. A carried entity cannot directly melee its carrier; other attackers and passive retaliation such as Thorns still work. Killing the phantom releases its passenger, with fall distance calculated from the release point.
+
+![A large phantom lifts and drops a player](docs/media/player-throw.webp)
+
+[Video with sound](docs/media/player-throw.mp4). This demonstration uses the Hard preset and 25 days without rest.
 
 ### Armor and falling
 
