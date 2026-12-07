@@ -28,6 +28,8 @@
 
 ![幻翼进食腐肉](docs/media/feeding.webp)
 
+[观看高清有声录像](docs/media/feeding.mp4)
+
 幻翼接近掉落的腐肉并进食。
 
 ## 大幻翼

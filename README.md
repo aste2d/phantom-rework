@@ -26,6 +26,8 @@ Passing by, watching a hunt, and picking up unguarded rotten flesh do not provok
 
 ![A phantom eating rotten flesh](docs/media/feeding.webp)
 
+[High-quality video with sound](docs/media/feeding.mp4)
+
 Default prey includes zombies, drowned, husks, zombie villagers, zombified piglins, zombie horses, zoglins, zombie nautiluses, and camel husks. Headgear and overhead shelter prevent ordinary hunting. They do not prevent retaliation after provocation.
 
 ## Large phantoms
