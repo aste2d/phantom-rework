@@ -1,16 +1,16 @@
 # Phantom Rework
 
-English · [简体中文](README.zh_cn.md)
+[![Download on Modrinth](https://img.shields.io/badge/Download_on-Modrinth-00AF5C?style=for-the-badge&logo=modrinth&logoColor=white)](https://modrinth.com/mod/phantom-rework) [![Join Discord](https://img.shields.io/badge/Join-Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/EDyrpjbCv4) [![Star on GitHub](https://img.shields.io/badge/Star_on-GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/aste2d/phantom-rework) [![Support on Ko-fi](https://img.shields.io/badge/Support_on-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/aste2d)
 
-[![Download on Modrinth](https://img.shields.io/badge/Download_on-Modrinth-00AF5C?style=for-the-badge&logo=modrinth&logoColor=white)](https://modrinth.com/mod/phantom-rework) [![Join Discord](https://img.shields.io/badge/Join-Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/EDyrpjbCv4) [![Star on GitHub](https://img.shields.io/badge/Star_on-GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/aste2d/phantom-rework)
+![A large phantom grabbing a player](docs/media/cover-hq.webp)
 
 Phantoms become neutral hunting packs that feed on rotten flesh. Staying awake still causes them to spawn, but does not make them attack players. Attacking a phantom, interfering with its hunt, or taking its food provokes the pack. Large phantoms can lift and drop their enemies, or carry hostile mobs to them.
 
 **Server-side installation. Vanilla clients supported.** Currently available as an Alpha for Minecraft Java 26.3 / Fabric.
 
-![A large phantom grabbing a player](docs/media/cover-hq.webp)
-
 [Video with sound](docs/media/cover-hq.mp4).
+
+English · [简体中文](README.zh_cn.md)
 
 ## Hunting packs
 

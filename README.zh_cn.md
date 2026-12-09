@@ -1,16 +1,16 @@
 # 幻翼重做 · Phantom Rework
 
-[English](README.md) · 简体中文
+[![Download on Modrinth](https://img.shields.io/badge/Download_on-Modrinth-00AF5C?style=for-the-badge&logo=modrinth&logoColor=white)](https://modrinth.com/mod/phantom-rework) [![Join Discord](https://img.shields.io/badge/Join-Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/EDyrpjbCv4) [![Star on GitHub](https://img.shields.io/badge/Star_on-GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/aste2d/phantom-rework) [![Support on Ko-fi](https://img.shields.io/badge/Support_on-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/aste2d)
 
-[![Download on Modrinth](https://img.shields.io/badge/Download_on-Modrinth-00AF5C?style=for-the-badge&logo=modrinth&logoColor=white)](https://modrinth.com/mod/phantom-rework) [![Join Discord](https://img.shields.io/badge/Join-Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/EDyrpjbCv4) [![Star on GitHub](https://img.shields.io/badge/Star_on-GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/aste2d/phantom-rework)
+![大幻翼抓取玩家](docs/media/cover-hq.webp)
 
 幻翼成为以腐肉为食的中立猎群。熬夜仍会让它们出现，但不会让它们主动攻击玩家。攻击幻翼、干扰捕猎或拿走它们正在吃的腐肉，会激怒整个猎群。大幻翼还会抓起目标投下，或把其他敌对生物搬到目标附近。
 
 **仅需服务端安装，原版客户端即可加入。** 当前为 Alpha 版本，支持 Minecraft Java 26.3 / Fabric。
 
-![大幻翼抓取玩家](docs/media/cover-hq.webp)
-
 [观看有声录像](docs/media/cover-hq.mp4)。
+
+[English](README.md) · 简体中文
 
 ## 中立猎群
 
