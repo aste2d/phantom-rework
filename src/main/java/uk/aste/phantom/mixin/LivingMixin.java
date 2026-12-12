@@ -2,6 +2,7 @@ package uk.aste.phantom.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import java.util.Optional;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.*;
@@ -35,8 +36,8 @@ public abstract class LivingMixin {
     }
 
     @Inject(method = "applyItemBlocking", at = @At("RETURN"))
-    private void blocked(ServerLevel level, DamageSource source, float amount, CallbackInfoReturnable<Float> cir) {
-        if (cir.getReturnValue() > 0 && source.getDirectEntity() instanceof Phantom
+    private void blocked(ServerLevel level, DamageSource source, float amount, CallbackInfoReturnable<Optional<Float>> cir) {
+        if (cir.getReturnValue().orElse(0.0F) > 0 && source.getDirectEntity() instanceof Phantom
                 && (Object)this instanceof ServerPlayer player && Settings.difficulty(level) > 0) ThrowMeter.of(player).attacked();
     }
 
