@@ -55,7 +55,7 @@ public final class Menu {
     private static void sendMenu(ServerPlayer player, Component menu) {
         clear(player);
         var row = Component.empty();
-        menu.visit((style, span) -> {
+        menu.visitWithoutResult((style, span) -> {
             String[] fragments = span.split("\\n", -1);
             for (int i = 0; i < fragments.length; i++) {
                 if (i > 0) { player.sendSystemMessage(row.copy()); row.getSiblings().clear(); }

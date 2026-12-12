@@ -1,8 +1,8 @@
 package uk.aste.phantom;
 
-import com.mojang.brigadier.arguments.DoubleArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.DoubleArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -23,18 +23,18 @@ public final class PhantomRework implements ModInitializer {
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> Display.clear());
         CommandRegistrationCallback.EVENT.register((dispatcher, context, environment) -> {
             var mod = Commands.literal("phantom").executes(ctx -> Menu.open(ctx.getSource().getPlayerOrException(), 0))
-                    .then(Commands.literal("page").then(Commands.argument("page", IntegerArgumentType.integer(1))
-                            .executes(ctx -> Menu.open(ctx.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(ctx, "page")))))
-                    .then(Commands.literal("set").requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
-                            .then(Commands.argument("key", StringArgumentType.word())
-                                    .suggests((ctx, builder) -> { for (String key : Settings.OPTIONS.keySet()) builder.suggest(key); return builder.buildFuture(); })
-                                    .then(Commands.argument("value", DoubleArgumentType.doubleArg()).executes(ctx -> {
+                    .then(Commands.literal("page").then(Commands.argument("page", IntegerArgument.integer(1))
+                            .executes(ctx -> Menu.open(ctx.getSource().getPlayerOrException(), IntegerArgument.getInteger(ctx, "page")))))
+                    .then(Commands.literal("set").requires(net.minecraft.commands.Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)))
+                            .then(Commands.argument("key", StringArgument.word())
+                                    .suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, ctx, builder) -> { for (String key : Settings.OPTIONS.keySet()) builder.suggest(key); return builder.buildFuture(); }))
+                                    .then(Commands.argument("value", DoubleArgument.doubleArg()).executes(ctx -> {
                                         try {
-                                            Settings.set(StringArgumentType.getString(ctx, "key"), DoubleArgumentType.getDouble(ctx, "value"));
+                                            Settings.set(StringArgument.getString(ctx, "key"), DoubleArgument.getDouble(ctx, "value"));
                                             if (!(ctx.getSource().getEntity() instanceof net.minecraft.server.level.ServerPlayer))
                                                 ctx.getSource().sendSuccess(() -> Component.literal("Phantom settings saved."), false);
                                             if (ctx.getSource().getEntity() instanceof net.minecraft.server.level.ServerPlayer player) {
-                                                String key = StringArgumentType.getString(ctx, "key");
+                                                String key = StringArgument.getString(ctx, "key");
                                                 Menu.open(player, Menu.pageFor(key));
                                             }
                                             return 1;
@@ -43,7 +43,7 @@ public final class PhantomRework implements ModInitializer {
                                             return 0;
                                         }
                                     }))))
-                    .then(Commands.literal("inspect").requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                    .then(Commands.literal("inspect").requires(net.minecraft.commands.Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)))
                             .then(Commands.argument("target", EntityArgument.entity()).executes(ctx -> {
                                 var entity = EntityArgument.getEntity(ctx, "target");
                                 String report;

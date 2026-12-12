@@ -1,6 +1,6 @@
 package uk.aste.phantom;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.*;
 import net.minecraft.commands.arguments.IdentifierArgument;
@@ -12,18 +12,18 @@ import net.minecraft.server.permissions.Permissions;
 
 public final class TargetMenu {
     public static LiteralArgumentBuilder<CommandSourceStack> command() {
-        var root = Commands.literal("targets").requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+        var root = Commands.literal("targets").requires(net.minecraft.commands.Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)))
                 .executes(ctx -> open(ctx.getSource().getPlayerOrException(), 1))
-                .then(Commands.literal("page").then(Commands.argument("page", IntegerArgumentType.integer(1))
-                    .executes(ctx -> open(ctx.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(ctx, "page")))));
+                .then(Commands.literal("page").then(Commands.argument("page", IntegerArgument.integer(1))
+                    .executes(ctx -> open(ctx.getSource().getPlayerOrException(), IntegerArgument.getInteger(ctx, "page")))));
         for (boolean add : new boolean[]{true, false}) root.then(Commands.literal(add ? "add" : "remove")
-                .then(Commands.argument("id", IdentifierArgument.id()).suggests((ctx, builder) -> {
+                .then(Commands.argument("id", IdentifierArgument.id()).suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, ctx, builder) -> {
                     if (add) for (var id : BuiltInRegistries.ENTITY_TYPE.keySet()) {
                         String text = id.toString();
                         if (text.startsWith(builder.getRemainingLowerCase())) builder.suggest(text);
                     } else for (String id : Settings.additionalTargets()) if (id.startsWith(builder.getRemainingLowerCase())) builder.suggest(id);
                     return builder.buildFuture();
-                }).executes(ctx -> {
+                })).executes(ctx -> {
                     String id = IdentifierArgument.getId(ctx, "id").toString();
                     try { Settings.target(id, add, ctx.getSource().getLevel()); }
                     catch (IllegalArgumentException | java.io.IOException error) {

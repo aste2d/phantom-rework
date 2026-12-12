@@ -1,6 +1,6 @@
 package uk.aste.phantom;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import java.util.Comparator;
 import java.util.UUID;
@@ -23,16 +23,16 @@ public final class DebugMenu {
 
     public static LiteralArgumentBuilder<CommandSourceStack> command() {
         var root = Commands.literal("debug")
-                .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                .requires(net.minecraft.commands.Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)))
                 .executes(ctx -> open(ctx.getSource().getPlayerOrException()))
-                .then(Commands.literal("days").then(Commands.argument("days", IntegerArgumentType.integer(0, MAX_DAYS))
+                .then(Commands.literal("days").then(Commands.argument("days", IntegerArgument.integer(0, MAX_DAYS))
                         .executes(ctx -> {
                             var player = ctx.getSource().getPlayerOrException();
                             player.getStats().setValue(player, Stats.CUSTOM.get(Stats.TIME_SINCE_REST),
-                                    IntegerArgumentType.getInteger(ctx, "days") * 24000);
+                                    IntegerArgument.getInteger(ctx, "days") * 24000);
                             return open(player);
                         })))
-                .then(Commands.literal("progress").then(Commands.argument("value", IntegerArgumentType.integer(0, 100))
+                .then(Commands.literal("progress").then(Commands.argument("value", IntegerArgument.integer(0, 100))
                         .executes(ctx -> {
                             var player = ctx.getSource().getPlayerOrException();
                             var meter = ThrowMeter.of(player);
@@ -41,7 +41,7 @@ public final class DebugMenu {
                                 return 0;
                             }
                             meter.clear();
-                            meter.progress = IntegerArgumentType.getInteger(ctx, "value");
+                            meter.progress = IntegerArgument.getInteger(ctx, "value");
                             meter.active = meter.progress > 0;
                             return open(player);
                         })))
