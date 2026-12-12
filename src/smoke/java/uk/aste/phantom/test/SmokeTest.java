@@ -20,6 +20,7 @@ import uk.aste.phantom.*;
 import uk.aste.phantom.Display;
 
 public final class SmokeTest implements ModInitializer {
+    private com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.CommandSourceStack> dispatcher;
     private boolean done;
     private Phantom waterNormal, waterLarge;
     private int waterStart;
@@ -63,9 +64,18 @@ public final class SmokeTest implements ModInitializer {
     private boolean transportStage;
     private net.minecraft.world.entity.LivingEntity transportEnemy;
     @Override public void onInitialize() {
+        net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register(
+                (commands, context, environment) -> dispatcher = commands);
         ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (Boolean.getBoolean("phantom.combatOnly") && server.getTickCount() < 3) server.overworld().setChunkForced(0, 0, true);
             if (done || server.getTickCount() < 20) return;
             try {
+                if (Boolean.getBoolean("phantom.combatOnly")) {
+                    done = true;
+                    checkCombat(server);
+                    server.halt(false);
+                    return;
+                }
                 if (!waterCheck(server)) return;
                 if (!flightStarted) {
                     require(server.getAdvancements().get(net.minecraft.resources.Identifier.parse("aste:loaded/phantom_rework")) != null, "Phantom appears in the shared advancement tree");
@@ -223,7 +233,97 @@ public final class SmokeTest implements ModInitializer {
             require(player.getStats().getValue(death) == 0, "Other vanilla death statistics still reset");
         }
     }
-    private static void run(MinecraftServer server) throws Exception {
+    private static void checkCombat(MinecraftServer server) throws Exception {
+        var level = server.overworld();
+        Settings.set("difficulty", 3);
+        var profile = new GameProfile(UUID.randomUUID(), "HelmetProbe");
+        var player = new ServerPlayer(server, level, profile, ClientInformation.createDefault());
+        player.connection = new ServerGamePacketListenerImpl(server, new Connection(PacketFlow.SERVERBOUND), player, CommonListenerCookie.createInitial(profile, false)) {
+            @Override public boolean hasClientLoaded() { return true; }
+        };
+        level.getChunk(0, 0);
+        player.setPos(8, 200, 8);
+        level.addNewPlayer(player);
+        var phantom = spawn(level, EntityTypes.PHANTOM, 8, 201, 8);
+        var control = spawn(level, EntityTypes.ZOMBIE, 9, 201, 8);
+        var attack = net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE;
+        var meter = ThrowMeter.of(player);
+        meter.tick(player);
+        PackLogic.anger(phantom, player);
+        player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
+        player.doTick();
+        var cooldown = LivingEntity.class.getDeclaredField("damageCooldownTime");
+        cooldown.setAccessible(true);
+        var vanillaAttack = phantom.getAttributeValue(attack);
+        for (int size : new int[]{0, 7, 10}) {
+            phantom.setPhantomSize(size);
+            require(phantom.getAttributeValue(attack) == vanillaAttack, "Attack at size " + size + " = " + phantom.getAttributeValue(attack));
+            for (boolean helmet : new boolean[]{false, true}) {
+                player.setItemSlot(EquipmentSlot.HEAD, helmet ? new ItemStack(Items.IRON_HELMET) : ItemStack.EMPTY);
+                player.doTick();
+                player.setHealth(20);
+                player.setInvulnerableTime(0);
+                cooldown.setInt(player, 0);
+                player.hurtServer(level, control.damageSources().mobAttack(control), 6);
+                float baseline = 20 - player.getHealth();
+                player.setHealth(20);
+                player.setInvulnerableTime(0);
+                cooldown.setInt(player, 0);
+                double before = meter.progress;
+                player.hurtServer(level, phantom.damageSources().mobAttack(phantom), 6);
+                require(baseline > 0 && Math.abs(20 - player.getHealth() - baseline * (helmet ? .5 : 1)) < .001,
+                        "Vanilla armor then helmet factor, size " + size + ", helmet " + helmet);
+                require(meter.progress == before + (helmet ? size == 0 ? 5 : 10 : 0), "Helmet meter bonus");
+                require(meter.active && PackLogic.hasThreat(player) && level.canSeeSky(player.blockPosition()),
+                        "Combat active=" + meter.active + " threat=" + PackLogic.hasThreat(player) + " sky=" + level.canSeeSky(player.blockPosition()));
+                meter.tick(player);
+                require(meter.active, "New threat invalidates stale scan");
+            }
+        }
+        var rest = net.minecraft.stats.Stats.CUSTOM.get(net.minecraft.stats.Stats.TIME_SINCE_REST);
+        player.getStats().setValue(player, rest, 3 * 24000);
+        meter.progress = 0;
+        for (int i = 0; i < 20; i++) meter.tick(player);
+        require(meter.active && meter.progress == 0, "Hard day three has no passive gain");
+        meter.hit(player);
+        require(meter.progress == 15, "Hard counterattack adds 15");
+        player.getStats().setValue(player, rest, 103 * 24000);
+        for (int i = 0; i < 17; i++) meter.tick(player);
+        require(meter.progress == 100, "Hard day 103 gains five points per tick");
+        var state = PhantomState.of(phantom);
+        state.large = true;
+        meter.clear();
+        meter.attacked();
+        meter.progress = 50;
+        meter.tick(player);
+        require(meter.warned && meter.progress == 55, "Nearby large phantom warns at threshold");
+        meter.progress = 75;
+        phantom.getRandom().setSeed(314159L);
+        state.tick(phantom);
+        require(state.isThrowing(player) && state.warningTicks == 30 && meter.progress == 75, "Early throw reserves player without inflating meter " + state.action + " " + state.warningTicks + " " + meter.progress + " " + state.enemies.containsKey(player.getUUID()));
+        state.tick(phantom);
+        require(state.warningTicks == 29, "Early throw continues below 100");
+        state.finish(phantom);
+        meter.clear();
+        meter.attacked();
+        var random = net.minecraft.util.RandomSource.create(51L);
+        meter.progress = 49.99;
+        require(!Display.playerMarked(player) && !meter.tryThrow(0, random), "Below threshold");
+        meter.progress = 50;
+        int successes = 0;
+        for (int i = 0; i < 1000; i++) {
+            if (meter.tryThrow(i * 100L, random)) successes++;
+            if (meter.tryThrow(i * 100L + 1, random)) throw new AssertionError("Shared cooldown");
+        }
+        require(Display.playerMarked(player) && successes > 60 && successes < 140, "Warning and throw roll at 50");
+        meter.progress = 98;
+        meter.helmetHit(true);
+        require(meter.progress == 100 && meter.tryThrow(99901, random), "Full meter bypasses cooldown");
+        phantom.discard();
+        control.discard();
+        System.out.println("PHANTOM_COMBAT_OK");
+    }
+    private void run(MinecraftServer server) throws Exception {
         var level = server.overworld();
         level.getChunk(0, 0);
         for (Entity old : java.util.stream.StreamSupport.stream(level.getAllEntities().spliterator(), false).toList()) old.discard();
@@ -284,10 +384,10 @@ public final class SmokeTest implements ModInitializer {
         require(Math.abs(point.y - .06) < .00001 && Math.abs(Math.atan2(point.z, point.x) - Math.PI / 12) < .00001,
                 "Blue ring shares KQC ground plane and offsets points by 15 degrees");
         var playerMeter = ThrowMeter.of(player);
-        playerMeter.progress = 79.99;
-        require(!Display.playerMarked(player), "Player ring is hidden below 80 progress");
-        playerMeter.progress = 80;
-        require(Display.playerMarked(player), "Player ring appears at 80 progress");
+        playerMeter.progress = 49.99;
+        require(!Display.playerMarked(player), "Player ring is hidden below 50 progress");
+        playerMeter.progress = 50;
+        require(Display.playerMarked(player), "Player ring appears at 50 progress");
         carrierState.action = PhantomState.Action.THROW;
         carrierState.subject = player.getUUID();
         player.startRiding(grown, true, true);
@@ -325,7 +425,7 @@ public final class SmokeTest implements ModInitializer {
         cow.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
         Settings.load();
         require(Settings.additionalTargets().contains("minecraft:cow"), "Custom list survives a configuration reload");
-        Settings.set("warning", Settings.get("warning"));
+        Settings.set("gain_cap", Settings.get("gain_cap"));
         Settings.load();
         require(Settings.additionalTargets().contains("minecraft:cow"), "Numeric settings preserve the custom list");
         Settings.target("minecraft:cow", false, level);
@@ -410,11 +510,10 @@ public final class SmokeTest implements ModInitializer {
         player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.DIAMOND_BOOTS));
         player.doTick();
         require(player.getArmorValue() > 0, "Armor attributes are applied before verification");
-        require(Math.abs(ArmorRules.effective(player, player.getArmorValue()) - player.getArmorValue()) < .001,
-                "Matching armor set preserves armor total");
+        require(ArmorRules.helmet(player), "Diamond helmet counts for phantom protection");
         player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
         player.doTick();
-        require(ArmorRules.effective(player, player.getArmorValue()) < player.getArmorValue(), "Missing helmet reduces effective armor");
+        require(!ArmorRules.helmet(player), "Body armor alone does not count as a helmet");
         // Actual shield use goes through the grab path, not just the meter helper.
         player.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
         player.startUsingItem(net.minecraft.world.InteractionHand.OFF_HAND);
@@ -516,7 +615,7 @@ public final class SmokeTest implements ModInitializer {
         var restoredState = new PhantomState();
         restoredState.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), mobSaved.buildResult()));
         require(restoredState.pack.equals(state.pack) && restoredState.large, "Phantom persistence preserves pack and size");
-        require(server.getCommands().getDispatcher().getRoot().getChild("aste") != null, "Shared aste command root is registered");
+        require(dispatcher.getRoot().getChild("aste") != null, "Shared aste command root is registered");
         Settings.set("difficulty", 3);
         Settings.set("large_chance", 1);
         server.setDifficulty(net.minecraft.world.Difficulty.HARD, true);
@@ -572,7 +671,7 @@ public final class SmokeTest implements ModInitializer {
         require(Math.abs(player.getHealth() - 17) < .001, "Phantom damage follows explicit Hard difficulty in world Peaceful");
         server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
         Settings.set("difficulty", -1);
-        var commands = server.getCommands().getDispatcher();
+        var commands = dispatcher;
         var source = player.createCommandSourceStack();
         commands.execute("aste phantom debug days 103", source);
         require(player.getStats().getValue(net.minecraft.stats.Stats.CUSTOM.get(net.minecraft.stats.Stats.TIME_SINCE_REST)) == 103 * 24000,

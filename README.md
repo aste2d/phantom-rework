@@ -50,7 +50,7 @@ Large phantoms have a 15% natural spawn chance on Normal and 25% on Hard. Easy a
 
 A direct phantom hit starts a player's throw meter, including a hit blocked with a shield. Time and successful attacks on phantoms then build the meter. Multiple large phantoms share one meter per player.
 
-A blue ring appears at 80 points. At 90, a nearby large phantom capable of throwing gives an audible warning. A full meter gives a 1.5-second warning before grabbing begins. If no suitable large phantom is available, the meter stays full.
+At 50 points the blue ring appears and a nearby hostile large phantom roars. Eligible large phantoms share one roll per player every five seconds. The chance rises linearly from 10% at 50 points to 100% at 100. A full meter bypasses the cooldown. A grab still has a 1.5-second windup.
 
 ![The blue throw warning ring](docs/media/throw-warning.jpg)
 
@@ -59,7 +59,7 @@ A blue ring appears at 80 points. At 90, a nearby large phantom capable of throw
 - **Disengage:** with no hostile phantoms nearby, the meter drains by 10 points per second.
 - **Sleep or die:** clears the throw meter.
 
-During a throw, the meter stays full until release. A carried entity cannot directly melee its carrier; other attackers and passive retaliation such as Thorns still work. Killing the phantom releases its passenger, with fall distance calculated from the release point.
+During a throw, the meter stays at its triggering value until release. A carried entity cannot directly melee its carrier; other attackers and passive retaliation such as Thorns still work. Killing the phantom releases its passenger, with fall distance calculated from the release point.
 
 ![A large phantom lifts and drops a player](docs/media/player-throw.webp)
 
@@ -67,13 +67,13 @@ During a throw, the meter stays full until release. A carried entity cannot dire
 
 ### Armor and falling
 
-Helmets contribute more protection against direct phantom attacks and carrying collisions. Chestplate, leggings, and boots contribute half their usual armor points; the helmet compensates for the missing contribution of matching-tier pieces. A complete matching set retains its total armor value. This weighting does not affect fall damage.
+Large phantoms use the same base attack as normal phantoms. Vanilla armor applies to every slot. A helmet halves direct phantom and carrying collision damage after armor, without affecting falls. Each damaging hit against a helmeted player adds 5 meter points for a normal phantom or 10 for a large one. A fully blocked attack only starts the meter.
 
 Normal uses a fixed throw height. Hard raises the release height according to the target's maximum health and fall protection. Water, terrain, Slow Falling, and changes after release can still affect the result.
 
 ## Hearing accessibility
 
-Ground rings work independently of Hearing Accessibility. A player's ring appears at 80 points and disappears while being carried. Non-player throw targets show a ring once selected.
+Ground rings work independently of Hearing Accessibility. A player's ring appears at 50 points and disappears while being carried. Non-player throw targets show a ring once selected.
 
 Hearing Accessibility adds up to two unlabeled bars: your own meter and the highest meter among other players within 16 blocks. Zero-progress bars are hidden. Ground rings are dark blue for yourself and light blue for other targets. Bars use vanilla blue and white unless the optional matching resource pack is enabled.
 
@@ -81,7 +81,7 @@ Hearing Accessibility adds up to two unlabeled bars: your own meter and the high
 
 Use `/aste settings` to open the mod directory, or `/aste phantom` to open phantom settings directly. Players can change personal cues; operators can change server combat rules.
 
-Settings cover presets, large-phantom chance, throw height, meter growth, shields, armor contribution, attack weights, and transport range. Each built-in prey type has its own switch. Operators can add other mods' mobs by entity ID; players and phantoms cannot be added as hunting targets.
+Settings cover presets, large-phantom chance, throw height, meter growth, shields, attack weights, and transport range. Each built-in prey type has its own switch. Operators can add other mods' mobs by entity ID; players and phantoms cannot be added as hunting targets.
 
 The default preset follows world difficulty. Other presets are Passive, Easy, Normal, and Hard. Passive phantoms move and eat but do not hunt, attack, or retaliate. Peaceful world difficulty prevents natural phantom spawning.
 

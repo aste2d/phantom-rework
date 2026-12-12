@@ -54,7 +54,9 @@ public final class PhantomRework implements ModInitializer {
                                             + " subject=" + state.subject + " food=" + state.food;
                                 } else if (entity instanceof net.minecraft.server.level.ServerPlayer player) {
                                     var meter = ThrowMeter.of(player);
-                                    report = "progress=" + meter.progress + " active=" + meter.active + " carrier=" + meter.carrier;
+                                    report = "progress=" + meter.progress + " active=" + meter.active + " carrier=" + meter.carrier
+                                            + " threat=" + PackLogic.hasThreat(player) + " passive/s=" + ThrowMeter.passiveGain(player)
+                                            + " coverDrain/s=" + Settings.get("cover_drain") * meter.coveredSeconds;
                                 } else report = "No phantom state";
                                 String message = report;
                                 ctx.getSource().sendSuccess(() -> Component.literal(message), false);

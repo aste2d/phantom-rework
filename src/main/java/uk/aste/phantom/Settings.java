@@ -32,9 +32,6 @@ public final class Settings {
         add("gain_cap", "每秒增长上限", "Passive gain cap", 100, 0, 100, 5);
         add("cover_drain", "持续遮挡扣减系数", "Cover drain coefficient", .5, 0, 100, .5);
         add("disengage_drain", "脱战每秒扣减", "Disengaged drain", 10, 0, 100, 1);
-        add("warning", "临界提示进度", "Warning progress", 90, 1, 99, 1);
-        add("armor_body", "其他护甲贡献", "Body armor contribution", .5, 0, 1, .1);
-        add("helmet_compensation", "头盔补偿倍率", "Helmet compensation", 1, 0, 4, .1);
         add("transport_range", "搬运搜寻范围", "Transport search range", 64, 8, 128, 8);
         add("transport_min_distance", "搬运最小距离", "Transport minimum distance", 20, 0, 128, 1);
         add("transport_weight", "对生物搬运权重", "Transport weight vs mobs", 50, 0, 100, 5);

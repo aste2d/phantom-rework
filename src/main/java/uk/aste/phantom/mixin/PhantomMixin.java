@@ -4,6 +4,8 @@ import java.util.UUID;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
@@ -49,6 +51,19 @@ public abstract class PhantomMixin implements PhantomAccess {
         });
     }
 
+    @Inject(method = "updatePhantomSizeInfo", at = @At("TAIL"))
+    private void largeAttackDamage(CallbackInfo ci) {
+        restoreBaseAttack((Phantom)(Object)this);
+    }
+
+    @Unique
+    private void restoreBaseAttack(Phantom phantom) {
+        if (phantom.getPhantomSize() >= 7 || phantomRework$state().large) {
+            double normal = DefaultAttributes.getSupplier(EntityTypes.PHANTOM).getBaseValue(Attributes.ATTACK_DAMAGE);
+            phantom.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(normal);
+        }
+    }
+
     @Inject(method = "finalizeSpawn", at = @At("RETURN"), cancellable = true)
     private void spawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason,
                        SpawnGroupData data, CallbackInfoReturnable<SpawnGroupData> cir) {
@@ -80,6 +95,8 @@ public abstract class PhantomMixin implements PhantomAccess {
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
     private void load(ValueInput input, CallbackInfo ci) {
         phantomRework$state().load(input);
-        if (((Phantom)(Object)this).getPhantomSize() >= 7) phantomRework$state().large = true;
+        Phantom phantom = (Phantom)(Object)this;
+        if (phantom.getPhantomSize() >= 7) phantomRework$state().large = true;
+        restoreBaseAttack(phantom);
     }
 }

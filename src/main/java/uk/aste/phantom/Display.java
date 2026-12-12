@@ -21,7 +21,7 @@ public final class Display {
         return target.position().add(radius * Math.cos(angle), .06, radius * Math.sin(angle));
     }
     public static boolean playerMarked(ServerPlayer player) {
-        return ThrowMeter.of(player).progress >= 80 && !(player.getVehicle() instanceof Phantom);
+        return ThrowMeter.of(player).progress >= ThrowMeter.WARNING && !(player.getVehicle() instanceof Phantom);
     }
     public static boolean mobMarked(Phantom carrier, LivingEntity target) {
         var state = PhantomState.of(carrier);

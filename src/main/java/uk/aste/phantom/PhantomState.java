@@ -70,8 +70,8 @@ public final class PhantomState {
         if (large && Settings.difficulty(level) > 0 && now >= retryAt) {
             for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, phantom.getBoundingBox().inflate(PackLogic.RANGE))) {
                 var meter = ThrowMeter.of(player);
-                if (enemies.containsKey(player.getUUID()) && meter.active && meter.progress >= 100
-                        && PackLogic.canGrab(player)) {
+                if (enemies.containsKey(player.getUUID()) && meter.active && meter.progress >= ThrowMeter.WARNING
+                        && PackLogic.canGrab(player) && meter.tryThrow(now, phantom.getRandom())) {
                     begin(phantom, Action.THROW, player, player);
                     return;
                 }
@@ -158,7 +158,7 @@ public final class PhantomState {
             if (target instanceof ServerPlayer player) {
                 var meter = ThrowMeter.of(player);
                 if (meter.carrier == null) meter.carrier = phantom.getUUID();
-                meter.progress = 100;
+                meter.warned = true;
             }
         }
     }
@@ -186,7 +186,7 @@ public final class PhantomState {
         }
         var entity = level.getEntity(subject);
         if (!(entity instanceof LivingEntity target) || !PackLogic.eligible(target)) { finish(phantom); return; }
-        if (action == Action.THROW && target instanceof ServerPlayer player && ThrowMeter.of(player).progress < 100) {
+        if (action == Action.THROW && target instanceof ServerPlayer player && ThrowMeter.of(player).progress < ThrowMeter.WARNING) {
             resetAction(phantom);
             return;
         }
