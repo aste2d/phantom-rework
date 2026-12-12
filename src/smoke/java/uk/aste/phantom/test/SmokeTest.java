@@ -69,6 +69,7 @@ public final class SmokeTest implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (Boolean.getBoolean("phantom.combatOnly") && server.getTickCount() < 3) server.overworld().setChunkForced(0, 0, true);
             if (done || server.getTickCount() < 20) return;
+            if (Boolean.getBoolean("phantom.combatOnly") && !server.overworld().isPositionEntityTicking(new BlockPos(8, 200, 8))) return;
             try {
                 if (Boolean.getBoolean("phantom.combatOnly")) {
                     done = true;
@@ -241,6 +242,8 @@ public final class SmokeTest implements ModInitializer {
     }
 
     private void checkCombat(MinecraftServer server) throws Exception {
+        // Compare armor under the same difficulty scaling for both attackers.
+        server.setDifficulty(net.minecraft.world.Difficulty.HARD, true);
         var level = server.overworld();
         Settings.set("difficulty", 3);
         var profile = new GameProfile(UUID.randomUUID(), "HelmetProbe");
@@ -257,6 +260,11 @@ public final class SmokeTest implements ModInitializer {
         level.addNewPlayer(player);
         var phantom = spawn(level, EntityTypes.PHANTOM, 8, 201, 8);
         var control = spawn(level, EntityTypes.ZOMBIE, 9, 201, 8);
+        var spider = spawn(level, EntityTypes.SPIDER, 10, 200, 8);
+        float health = spider.getHealth();
+        spider.hurtServer(level, spider.damageSources().fall(), 4);
+        require(spider.getHealth() == health - 4, "Spider fall damage without a shield");
+        spider.discard();
         var attack = net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE;
         var meter = ThrowMeter.of(player);
         meter.tick(player);
@@ -283,7 +291,7 @@ public final class SmokeTest implements ModInitializer {
                 double before = meter.progress;
                 player.hurtServer(level, phantom.damageSources().mobAttack(phantom), 6);
                 require(baseline > 0 && Math.abs(20 - player.getHealth() - baseline * (helmet ? .5 : 1)) < .001,
-                        "Vanilla armor then helmet factor, size " + size + ", helmet " + helmet);
+                        "Vanilla armor then helmet factor, size " + size + ", helmet " + helmet + ", control " + baseline + ", hit " + (20-player.getHealth()));
                 require(meter.progress == before + (helmet ? size == 0 ? 5 : 10 : 0), "Helmet meter bonus");
                 require(meter.active && PackLogic.hasThreat(player) && level.canSeeSky(player.blockPosition()),
                         "Combat active=" + meter.active + " threat=" + PackLogic.hasThreat(player) + " sky=" + level.canSeeSky(player.blockPosition()));
@@ -377,6 +385,18 @@ public final class SmokeTest implements ModInitializer {
                 && !Display.mobMarked(phantom, bat) && height.getDouble(state) == 19, "Ground mob marked, flying target skipped");
         state.finish(phantom);
         require(!Display.mobMarked(phantom, control), "Mob marker clears after release");
+        for (String kind : new String[]{"fall_zombie", "max_fall_zombie"}) {
+            require(execute("aste phantom debug spawn " + kind, source) == 1, "Spawn " + kind);
+            var owned = level.getEntitiesOfClass(net.minecraft.world.entity.monster.zombie.Zombie.class,
+                    player.getBoundingBox().inflate(300), mob -> mob.entityTags().contains("phantom_rework.debug." + player.getUUID())).getFirst();
+            owned.setPos(13, 200, 8);
+            require(execute("aste phantom debug throw 8", source) == 1 && Display.mobMarked(phantom, owned), "Throw " + kind);
+            state.finish(phantom);
+            require(!Display.mobMarked(phantom, owned), "Clear marker for " + kind);
+            owned.discard();
+        }
+        execute("aste phantom debug clear", source);
+        require(phantom.isRemoved() && !control.isRemoved(), "Debug cleanup preserves natural mobs");
         bat.discard();
         phantom.discard();
         control.discard();

@@ -75,6 +75,6 @@ public final class PhantomRework implements ModInitializer {
                         })));
             }
         });
-        LOG.info("Phantom Rework initialized for Minecraft 26.4");
+        LOG.info("Phantom Rework 0.1.0-alpha.14 initialized for Minecraft 26.4");
     }
 }

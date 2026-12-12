@@ -6,7 +6,7 @@
 
 Phantoms become neutral hunting packs that feed on rotten flesh. Staying awake still causes them to spawn, but does not make them attack players. Attacking a phantom, interfering with its hunt, or taking its food provokes the pack. Large phantoms can lift and drop their enemies, or carry hostile mobs to them.
 
-**Server-side installation. Vanilla clients supported.** Currently available as an Alpha for Minecraft Java 26.3 / Fabric.
+**Server-side installation. Vanilla clients supported.** Available for Minecraft Java 26.3 and 26.4 on Fabric.
 
 [Video with sound](docs/media/cover-hq.mp4).
 
@@ -104,7 +104,7 @@ The meter has a maximum of 100. Clearing it on death is separate from changing t
 <details>
 <summary>Installation and compatibility</summary>
 
-Version **0.1.0-alpha.10+26.3** requires **Minecraft Java 26.3**, **Java 25**, and **Fabric Loader 0.20.1 or a newer compatible version**. Install the matching JAR in the server's mods folder, or in a Fabric single-player instance. Required Fabric API modules are bundled. Joining players need neither the mod nor a resource pack.
+Use **0.1.0-alpha.14+26.3** for Minecraft Java 26.3 or **0.1.0-alpha.14+26.4** for 26.4. Both releases require **Java 25**, and **Fabric Loader 0.20.1 or a newer compatible version**. Install the matching JAR in the server's mods folder, or in a Fabric single-player instance. Required Fabric API modules are bundled. Joining players need neither the mod nor a resource pack.
 
 The optional [blue-bar resource pack](resourcepacks/phantom-blue-bars-26.3.zip) changes vanilla blue and white boss-bar textures, including bars used by other mods. Ground-ring colors work without it.
 
@@ -113,7 +113,7 @@ Killer Queen Creeper is optional. When installed together, both mods share the s
 </details>
 
 <details>
-<summary>Technical details and Alpha limitations</summary>
+<summary>Technical details and limitations</summary>
 
 Menu changes apply immediately and are saved to `config/phantom-rework.json`. Editing this file manually requires a server restart.
 
