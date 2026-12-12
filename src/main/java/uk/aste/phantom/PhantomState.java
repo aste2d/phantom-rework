@@ -67,16 +67,6 @@ public final class PhantomState {
             runAction(phantom, level);
             return;
         }
-        if (large && Settings.difficulty(level) > 0 && now >= retryAt) {
-            for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, phantom.getBoundingBox().inflate(PackLogic.RANGE))) {
-                var meter = ThrowMeter.of(player);
-                if (enemies.containsKey(player.getUUID()) && meter.active && meter.progress >= ThrowMeter.WARNING
-                        && PackLogic.canGrab(player) && meter.tryThrow(now, phantom.getRandom())) {
-                    begin(phantom, Action.THROW, player, player);
-                    return;
-                }
-            }
-        }
         if (phantom.getTarget() == null && phantom.tickCount % 40 == 0) {
             ItemEntity meal = PackLogic.food(phantom);
             if (meal != null) { action = Action.FEED; food = meal.getUUID(); eatingTicks = 0; }
@@ -119,6 +109,12 @@ public final class PhantomState {
         if (!large || special()) return;
         LivingEntity enemy = phantom.getTarget();
         if (enemy == null) return;
+        // Roll once at attack selection, before weighting the fallback moves.
+        if (enemy instanceof ServerPlayer player && PackLogic.canGrab(player)
+                && ThrowMeter.of(player).tryThrow(phantom.getRandom())) {
+            begin(phantom, Action.THROW, player, player);
+            return;
+        }
         double carry = Settings.get(enemy instanceof ServerPlayer ? "player_transport_weight" : "transport_weight");
         double swoop = Settings.get(enemy instanceof ServerPlayer ? "player_swoop_weight" : "swoop_weight");
         double throwing = enemy instanceof ServerPlayer ? 0 : Settings.get("throw_weight");
@@ -157,7 +153,9 @@ public final class PhantomState {
             roar(phantom);
             if (target instanceof ServerPlayer player) {
                 var meter = ThrowMeter.of(player);
-                if (meter.carrier == null) meter.carrier = phantom.getUUID();
+                meter.carrier = phantom.getUUID();
+                // Snapshot the adjusted height before the windup. It is saved with the action.
+                throwHeight = ThrowHeight.forTarget(player) * (meter.progress / 100.0);
                 meter.warned = true;
             }
         }

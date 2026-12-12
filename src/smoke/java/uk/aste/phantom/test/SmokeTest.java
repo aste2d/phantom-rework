@@ -297,10 +297,18 @@ public final class SmokeTest implements ModInitializer {
         meter.progress = 50;
         meter.tick(player);
         require(meter.warned && meter.progress == 55, "Nearby large phantom warns at threshold");
+        phantom.setTarget(player);
+        meter.progress = 100;
+        state.tick(phantom);
+        require(!state.special(), "An idle tick cannot start a throw even at full meter");
         meter.progress = 75;
         phantom.getRandom().setSeed(314159L);
-        state.tick(phantom);
-        require(state.isThrowing(player) && state.warningTicks == 30 && meter.progress == 75, "Early throw reserves player without inflating meter " + state.action + " " + state.warningTicks + " " + meter.progress + " " + state.enemies.containsKey(player.getUUID()));
+        state.choose(phantom);
+        require(state.isThrowing(player) && state.warningTicks == 30 && meter.progress == 75,
+                "Attack selects a throw at 75 without inflating the meter");
+        var height = PhantomState.class.getDeclaredField("throwHeight");
+        height.setAccessible(true);
+        require(height.getDouble(state) == 14.25, "75 percent of 19 blocks");
         state.tick(phantom);
         require(state.warningTicks == 29, "Early throw continues below 100");
         state.finish(phantom);
@@ -308,17 +316,22 @@ public final class SmokeTest implements ModInitializer {
         meter.attacked();
         var random = net.minecraft.util.RandomSource.create(51L);
         meter.progress = 49.99;
-        require(!Display.playerMarked(player) && !meter.tryThrow(0, random), "Below threshold");
-        meter.progress = 50;
-        int successes = 0;
-        for (int i = 0; i < 1000; i++) {
-            if (meter.tryThrow(i * 100L, random)) successes++;
-            if (meter.tryThrow(i * 100L + 1, random)) throw new AssertionError("Shared cooldown");
+        require(!Display.playerMarked(player) && !meter.tryThrow(random), "Below threshold");
+        for (int percent : new int[]{50, 75, 100}) {
+            meter.progress = percent;
+            int successes = 0;
+            for (int i = 0; i < 10000; i++) if (meter.tryThrow(random)) successes++;
+            require(Display.playerMarked(player) && Math.abs(successes - percent * 100) <= (percent == 100 ? 0 : 200),
+                    "Independent attack rolls at " + percent + "%: " + successes + "/10000");
+            player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(100);
+            phantom.getRandom().setSeed(314159L);
+            state.choose(phantom);
+            require(state.isThrowing(player) && height.getDouble(state) == 83 * (percent / 100.0),
+                    "Progress scales adaptive height at " + percent + "%");
+            require(!meter.tryThrow(random), "An existing grab reserves its player");
+            state.finish(phantom);
+            meter.attacked();
         }
-        require(Display.playerMarked(player) && successes > 60 && successes < 140, "Warning and throw roll at 50");
-        meter.progress = 98;
-        meter.helmetHit(true);
-        require(meter.progress == 100 && meter.tryThrow(99901, random), "Full meter bypasses cooldown");
         phantom.discard();
         control.discard();
         System.out.println("PHANTOM_COMBAT_OK");
@@ -481,23 +494,21 @@ public final class SmokeTest implements ModInitializer {
         phantom.setPhantomSize(7);
         meter.active = true;
         meter.progress = 100;
-        state.tick(phantom);
+        phantom.setTarget(player);
+        state.choose(phantom);
         require(state.action == PhantomState.Action.THROW && state.warningTicks == 30, "Full meter starts 1.5-second throw warning");
         require(meter.progress == 100, "Throw warning retains the full meter");
         var competitor = spawn(level, EntityTypes.PHANTOM, 2, 65, 1);
         var competingState = PhantomState.of(competitor);
         competingState.large = true;
         PackLogic.anger(competitor, player);
-        competingState.tick(competitor);
-        require(competingState.action == PhantomState.Action.THROW, "Two large phantoms can attempt the same throw");
+        competitor.setTarget(player);
+        competingState.choose(competitor);
+        require(!competingState.isThrowing(player), "A second phantom cannot reserve the same player");
         state.warningTicks = 0;
         phantom.setPos(player.position());
         state.tick(phantom);
         require(player.getVehicle() == phantom, "Throw attaches player to phantom");
-        competingState.warningTicks = 0;
-        competingState.tick(competitor);
-        require(competingState.action == PhantomState.Action.NONE && meter.progress == 100 && player.getVehicle() == phantom,
-                "Losing grab attempt leaves winner and shared meter intact");
         competitor.discard();
         player.stopRiding();
         require(player.getVehicle() == phantom, "Sneaking cannot escape a live grab");
@@ -524,7 +535,8 @@ public final class SmokeTest implements ModInitializer {
         meter.progress = 100;
         meter.active = true;
         state.retryAt = 0;
-        state.tick(phantom);
+        phantom.setTarget(player);
+        state.choose(phantom);
         state.warningTicks = 0;
         state.tick(phantom);
         require(!player.isPassenger() && meter.progress == 50 && !meter.active, "Front shield blocks real grab and retains Normal progress");

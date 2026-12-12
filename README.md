@@ -50,7 +50,7 @@ Large phantoms have a 15% natural spawn chance on Normal and 25% on Hard. Easy a
 
 A direct phantom hit starts a player's throw meter, including a hit blocked with a shield. Time and successful attacks on phantoms then build the meter. Multiple large phantoms share one meter per player.
 
-At 50 points the blue ring appears and a nearby hostile large phantom roars. Eligible large phantoms share one roll per player every five seconds. The chance rises linearly from 10% at 50 points to 100% at 100. A full meter bypasses the cooldown. A grab still has a 1.5-second windup.
+At 50 points the blue ring appears and a nearby hostile large phantom roars. Each time a large phantom chooses an attack against an eligible player, the chance to throw equals the current meter percentage. Below 50 points it cannot throw. A failed roll falls back to swooping or transporting. The grab has a 1.5-second windup.
 
 ![The blue throw warning ring](docs/media/throw-warning.jpg)
 
@@ -69,7 +69,7 @@ During a throw, the meter stays at its triggering value until release. A carried
 
 Large phantoms use the same base attack as normal phantoms. Vanilla armor applies to every slot. A helmet halves direct phantom and carrying collision damage after armor, without affecting falls. Each damaging hit against a helmeted player adds 5 meter points for a normal phantom or 10 for a large one. A fully blocked attack only starts the meter.
 
-Normal uses a fixed throw height. Hard raises the release height according to the target's maximum health and fall protection. Water, terrain, Slow Falling, and changes after release can still affect the result.
+For players, the meter percentage at attack selection scales the target height after difficulty adjustments. At 75 points a 19-block throw becomes 14.25 blocks. Hard adjusts for maximum health and fall protection. Terrain, water, Slow Falling and changes after release can affect the result.
 
 ## Hearing accessibility
 

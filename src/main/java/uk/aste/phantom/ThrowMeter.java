@@ -8,7 +8,6 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 public final class ThrowMeter {
     public static final int WARNING = 50;
-    private long nextThrowCheck;
     public double progress;
     public boolean active;
     public boolean warned;
@@ -42,19 +41,13 @@ public final class ThrowMeter {
         if (difficulty > 0) progress = Math.min(100, progress + Settings.get("hit_gain"));
     }
 
-    // One shared roll per player, so a pack cannot roll once per member per tick.
-    public boolean tryThrow(long tick, net.minecraft.util.RandomSource random) {
-        if (!active || progress < WARNING) return false;
-        if (progress >= 100) return true;
-        if (carrier != null || tick < nextThrowCheck) return false;
-        nextThrowCheck = tick + 100;
-        return random.nextDouble() < .1 + .9 * (progress - WARNING) / (100 - WARNING);
+    public boolean tryThrow(net.minecraft.util.RandomSource random) {
+        return active && carrier == null && progress >= WARNING && random.nextDouble() < progress / 100.0;
     }
 
     public void blocked(int difficulty) {
         progress = Math.max(0, progress - Settings.get("shield_cost"));
         carrier = null;
-        nextThrowCheck = 0;
         active = false;
         warned = false;
         coveredSeconds = 0;
@@ -62,7 +55,6 @@ public final class ThrowMeter {
 
     public void clear() {
         progress = 0;
-        nextThrowCheck = 0;
         active = false;
         warned = false;
         coveredSeconds = 0;

@@ -111,7 +111,7 @@ public final class Menu {
         String a, b;
         if (key.startsWith("large_chance")) { a="每只自然生成幻翼独立判定，同批数量不限。输入范围 0–1。"; b="Independent chance per natural spawn; no pack cap. Enter 0–1."; }
         else if (key.startsWith("hunt_")) { a="允许主动捕猎此生物；防晒头饰或顶棚仍会保护猎物。"; b="Allow hunting this mob; sun-protecting headwear or shelter still protects prey."; }
-        else if (key.startsWith("throw_height")) { a="单位：格。困难下按最大生命值、摔落减伤提高高度；完全免伤仍用基础高度。"; b="Blocks above landing surface; Hard scales by max health and fall protection, except complete immunity."; }
+        else if (key.startsWith("throw_height")) { a="满进度高度（格）。困难按生命值和摔落减伤调整，再乘以玩家出招时的进度比例。"; b="Full-meter height in blocks. Player progress scales the height after Hard difficulty adjustments."; }
         else if (key.startsWith("hit_gain")) { a="玩家每次有效攻击幻翼增加的进度；持续伤害不重复计入。"; b="Meter points per successful player attack; damage over time does not repeat."; }
         else if (key.startsWith("shield_cost")) { a="成功正面格挡抓取时扣除的进度点数。"; b="Meter points removed when a frontal shield block prevents capture."; }
         else if (key.endsWith("weight")) { a="相对抽选权重，0 表示禁用；玩家投技单独由进度触发。"; b="Relative selection weight; 0 disables this move. Player throws use the meter."; }
