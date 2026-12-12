@@ -25,10 +25,16 @@ public abstract class LivingMixin {
             var state = PhantomState.of(carrier);
             if (state.action == PhantomState.Action.THROW || state.action == PhantomState.Action.TRANSPORT) return false;
         }
+        boolean helmetHit = source.getDirectEntity() instanceof Phantom && ArmorRules.helmet(victim);
         float before = victim.getHealth() + victim.getAbsorptionAmount();
         boolean result = original.call(level, source, amount);
-        if (result && source.getDirectEntity() instanceof Phantom && victim instanceof ServerPlayer player
-                && Settings.difficulty(level) > 0) ThrowMeter.of(player).attacked();
+        if (result && source.getDirectEntity() instanceof Phantom phantom && victim instanceof ServerPlayer player
+                && Settings.difficulty(level) > 0) {
+            var meter = ThrowMeter.of(player);
+            meter.attacked();
+            if (helmetHit && victim.isAlive() && victim.getHealth() + victim.getAbsorptionAmount() < before)
+                meter.helmetHit(PhantomState.of(phantom).large || phantom.getPhantomSize() >= 7);
+        }
         if (victim.getHealth() + victim.getAbsorptionAmount() < before && source.getEntity() instanceof LivingEntity attacker
                 && !source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE)) PackLogic.attacked(victim, attacker);
         return result;
@@ -36,14 +42,16 @@ public abstract class LivingMixin {
 
     @Inject(method = "applyItemBlocking", at = @At("RETURN"))
     private void blocked(ServerLevel level, DamageSource source, float amount, CallbackInfoReturnable<Float> cir) {
-        if (cir.getReturnValue() > 0 && source.getDirectEntity() instanceof Phantom
+        if (cir.getReturnValueF() > 0 && source.getDirectEntity() instanceof Phantom
                 && (Object)this instanceof ServerPlayer player && Settings.difficulty(level) > 0) ThrowMeter.of(player).attacked();
     }
 
-    @Redirect(method = "getDamageAfterArmorAbsorb", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/damagesource/CombatRules;getDamageAfterAbsorb(Lnet/minecraft/world/entity/LivingEntity;FLnet/minecraft/world/damagesource/DamageSource;FF)F"))
-    private float armor(LivingEntity wearer, float amount, DamageSource source, float armor, float toughness) {
-        if (source.getDirectEntity() instanceof Phantom) armor = ArmorRules.effective(wearer, armor);
-        return CombatRules.getDamageAfterAbsorb(wearer, amount, source, armor, toughness);
+    @WrapMethod(method = "getDamageAfterArmorAbsorb")
+    private float helmetProtection(DamageSource source, float amount, Operation<Float> original) {
+        // Check before vanilla consumes durability, including the hit that breaks the helmet.
+        boolean protectedHit = source.getDirectEntity() instanceof Phantom && ArmorRules.helmet((LivingEntity)(Object)this);
+        float damage = original.call(source, amount);
+        return protectedHit ? damage * .5F : damage;
     }
 
     @Inject(method = "onItemPickup", at = @At("HEAD"))

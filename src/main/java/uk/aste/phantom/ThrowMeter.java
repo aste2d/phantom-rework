@@ -7,6 +7,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 public final class ThrowMeter {
+    public static final int WARNING = 50;
     public double progress;
     public boolean active;
     public boolean warned;
@@ -19,10 +20,17 @@ public final class ThrowMeter {
     public static ThrowMeter of(ServerPlayer player) { return ((PlayerAccess) player).phantomRework$meter(); }
 
     public void attacked() {
-        if (carrier != null || active) return;
+        if (carrier != null) return;
+        // An attack can occur before the next cached threat scan.
+        nextThreatCheck = Long.MIN_VALUE;
+        if (active) return;
         active = true;
         coveredSeconds = 0;
         warned = false;
+    }
+
+    public void helmetHit(boolean large) {
+        if (active && carrier == null) progress = Math.min(100, progress + (large ? 10 : 5));
     }
 
     public void hit(ServerPlayer player) {
@@ -31,6 +39,10 @@ public final class ThrowMeter {
         lastAttackTick = tick;
         int difficulty = Settings.difficulty(player.level());
         if (difficulty > 0) progress = Math.min(100, progress + Settings.get("hit_gain"));
+    }
+
+    public boolean tryThrow(net.minecraft.util.RandomSource random) {
+        return active && carrier == null && progress >= WARNING && random.nextDouble() < progress / 100.0;
     }
 
     public void blocked(int difficulty) {
@@ -49,9 +61,14 @@ public final class ThrowMeter {
         carrier = null;
     }
 
+    public boolean debugLocked(ServerPlayer player) {
+        return carrier != null && player.level().getEntity(carrier) instanceof net.minecraft.world.entity.monster.Phantom phantom
+                && PhantomState.of(phantom).debugThrowing(player);
+    }
+
     public void tick(ServerPlayer player) {
         if (!player.isAlive() || player.isSleeping() || player.isCreative() || player.isSpectator()
-                || Settings.difficulty(player.level()) <= 0) {
+                || (Settings.difficulty(player.level()) <= 0 && !debugLocked(player))) {
             clear();
             return;
         }
@@ -59,7 +76,6 @@ public final class ThrowMeter {
             var entity = player.level().getEntity(carrier);
             if (entity instanceof net.minecraft.world.entity.monster.Phantom phantom
                     && PhantomState.of(phantom).isThrowing(player)) {
-                progress = 100;
                 return;
             }
             // A disconnected/reloaded player must not remain locked to a missing carrier.
@@ -77,20 +93,23 @@ public final class ThrowMeter {
             return;
         }
         if (!active) return;
-        int difficulty = Settings.difficulty(player.level());
-        int days = player.getStats().getValue(Stats.CUSTOM.get(Stats.TIME_SINCE_REST)) / 24000;
-        double gain = Math.min(Settings.get("gain_cap"), Settings.get("passive_gain")
-                + Math.max(0, days - 3) * Settings.get("insomnia_multiplier"));
+        double gain = passiveGain(player);
         coveredSeconds = player.level().canSeeSky(player.blockPosition()) ? 0 : coveredSeconds + .05;
         progress = Math.clamp(progress + (gain - Settings.get("cover_drain") * coveredSeconds) / 20, 0, 100);
         if (progress == 0 && coveredSeconds > 0) clear();
-        if (!warned && progress >= Settings.get("warning") && progress < 100) {
+        if (!warned && progress >= WARNING && progress < 100) {
             var phantom = PackLogic.nearestLargeEnemy(player);
             if (phantom != null) {
                 PhantomState.roar(phantom);
                 warned = true;
             }
         }
+    }
+
+    public static double passiveGain(ServerPlayer player) {
+        int days = player.getStats().getValue(Stats.CUSTOM.get(Stats.TIME_SINCE_REST)) / 24000;
+        return Math.min(Settings.get("gain_cap"), Settings.get("passive_gain")
+                + Math.max(0, days - 3) * Settings.get("insomnia_multiplier"));
     }
 
     public void save(ValueOutput output) {

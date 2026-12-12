@@ -13,8 +13,8 @@ public final class Menu {
         page("幻翼重做", "Phantom Rework", "difficulty,death_rest_policy,large_chance,bat_membrane|throw_height,shield_blocks,shield_cost"),
         page("捕猎与搬运", "Hunting & transport", "hunt_zombie,hunt_drowned,hunt_husk,hunt_zombie_villager,hunt_zombified_piglin|transport_range,transport_min_distance"),
         page("其他腐肉猎物", "Other rotten-flesh prey", "hunt_zombie_horse,hunt_zoglin,hunt_zombie_nautilus,hunt_camel_husk"),
-        page("投技进度", "Throw meter", "hit_gain,passive_gain,insomnia_multiplier,gain_cap|cover_drain,disengage_drain,warning"),
-        page("招式与护甲", "Moves & armor", "transport_weight,swoop_weight,throw_weight|player_transport_weight,player_swoop_weight|armor_body,helmet_compensation")
+        page("投技进度", "Throw meter", "hit_gain,passive_gain,insomnia_multiplier,gain_cap|cover_drain,disengage_drain"),
+        page("招式", "Moves", "transport_weight,swoop_weight,throw_weight|player_transport_weight,player_swoop_weight")
     );
     private static Page page(String zh, String en, String groups) {
         return new Page(zh, en, Arrays.stream(groups.split("\\|")).map(group -> List.of(group.split(","))).toList());
@@ -111,7 +111,7 @@ public final class Menu {
         String a, b;
         if (key.startsWith("large_chance")) { a="每只自然生成幻翼独立判定，同批数量不限。输入范围 0–1。"; b="Independent chance per natural spawn; no pack cap. Enter 0–1."; }
         else if (key.startsWith("hunt_")) { a="允许主动捕猎此生物；防晒头饰或顶棚仍会保护猎物。"; b="Allow hunting this mob; sun-protecting headwear or shelter still protects prey."; }
-        else if (key.startsWith("throw_height")) { a="单位：格。困难下按最大生命值、摔落减伤提高高度；完全免伤仍用基础高度。"; b="Blocks above landing surface; Hard scales by max health and fall protection, except complete immunity."; }
+        else if (key.startsWith("throw_height")) { a="满进度高度（格）。困难按生命值和摔落减伤调整，再乘以玩家出招时的进度比例。"; b="Full-meter height in blocks. Player progress scales the height after Hard difficulty adjustments."; }
         else if (key.startsWith("hit_gain")) { a="玩家每次有效攻击幻翼增加的进度；持续伤害不重复计入。"; b="Meter points per successful player attack; damage over time does not repeat."; }
         else if (key.startsWith("shield_cost")) { a="成功正面格挡抓取时扣除的进度点数。"; b="Meter points removed when a frontal shield block prevents capture."; }
         else if (key.endsWith("weight")) { a="相对抽选权重，0 表示禁用；玩家投技单独由进度触发。"; b="Relative selection weight; 0 disables this move. Player throws use the meter."; }
@@ -124,9 +124,6 @@ public final class Menu {
             case "gain_cap" -> new String[]{"自然增长每秒最多增加的进度点数。", "Maximum passive meter points per second."};
             case "cover_drain" -> new String[]{"每秒扣减＝系数 × 连续遮挡秒数；自然增长仍继续。", "Drain/sec = coefficient × continuous covered seconds; passive gain continues."};
             case "disengage_drain" -> new String[]{"附近没有仇恨幻翼时，每秒扣减的进度点数。", "Meter points drained per second without nearby hostile phantoms."};
-            case "warning" -> new String[]{"进度达到此点数时吼叫预警，每轮一次。", "Roar warning at this many meter points, once per cycle."};
-            case "armor_body" -> new String[]{"胸甲、护腿、靴子护甲值的保留比例；不影响坠落伤害。", "Armor contribution retained from chest, legs and feet; excludes fall damage."};
-            case "helmet_compensation" -> new String[]{"头盔补足同品级其他部位被削减护甲值的倍率；不影响坠落。", "Multiplier for helmet compensation of reduced same-tier body armor; excludes falls."};
             case "shield_blocks" -> new String[]{"允许正面盾牌格挡阻止本次抓取。", "Allow frontal shield blocks to prevent this capture."};
             case "transport_range" -> new String[]{"单位：格。大幻翼寻找搬运对象的范围。", "Blocks within which large phantoms search for transport candidates."};
             default -> new String[]{"单位：格。搬运对象必须距离当前敌人超过此距离。", "Blocks: transport candidates must be farther than this from the enemy."};

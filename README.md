@@ -1,16 +1,16 @@
 # Phantom Rework
 
-English · [简体中文](README.zh_cn.md)
+[![Download on Modrinth](https://img.shields.io/badge/Download_on-Modrinth-00AF5C?style=for-the-badge&logo=modrinth&logoColor=white)](https://modrinth.com/mod/phantom-rework) [![Join Discord](https://img.shields.io/badge/Join-Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/EDyrpjbCv4) [![Star on GitHub](https://img.shields.io/badge/Star_on-GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/aste2d/phantom-rework) [![Support on Ko-fi](https://img.shields.io/badge/Support_on-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/aste2d)
 
-[![Download on Modrinth](https://img.shields.io/badge/Download_on-Modrinth-00AF5C?style=for-the-badge&logo=modrinth&logoColor=white)](https://modrinth.com/mod/phantom-rework) [![Join Discord](https://img.shields.io/badge/Join-Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/EDyrpjbCv4) [![Star on GitHub](https://img.shields.io/badge/Star_on-GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/aste2d/phantom-rework)
+![A large phantom grabbing a player](docs/media/cover-hq.webp)
 
 Phantoms become neutral hunting packs that feed on rotten flesh. Staying awake still causes them to spawn, but does not make them attack players. Attacking a phantom, interfering with its hunt, or taking its food provokes the pack. Large phantoms can lift and drop their enemies, or carry hostile mobs to them.
 
-**Server-side installation. Vanilla clients supported.** Currently available as an Alpha for Minecraft Java 26.3 / Fabric.
+**Server-side installation. Vanilla clients supported.** Available for Minecraft Java 26.3 and 26.4 on Fabric.
 
-![A large phantom lifts and drops a player](docs/media/player-throw.webp)
+[Video with sound](docs/media/cover-hq.mp4).
 
-[Video with sound](docs/media/player-throw.mp4). This demonstration uses the Hard preset and 25 days without rest.
+English · [简体中文](README.zh_cn.md)
 
 ## Hunting packs
 
@@ -25,6 +25,8 @@ A pack becomes hostile when you:
 Passing by, watching a hunt, and picking up unguarded rotten flesh do not provoke the pack. Hoppers can collect food without provoking phantoms.
 
 ![A phantom eating rotten flesh](docs/media/feeding.webp)
+
+[High-quality video with sound](docs/media/feeding.mp4)
 
 Default prey includes zombies, drowned, husks, zombie villagers, zombified piglins, zombie horses, zoglins, zombie nautiluses, and camel husks. Headgear and overhead shelter prevent ordinary hunting. They do not prevent retaliation after provocation.
 
@@ -48,7 +50,7 @@ Large phantoms have a 15% natural spawn chance on Normal and 25% on Hard. Easy a
 
 A direct phantom hit starts a player's throw meter, including a hit blocked with a shield. Time and successful attacks on phantoms then build the meter. Multiple large phantoms share one meter per player.
 
-A blue ring appears at 80 points. At 90, a nearby large phantom capable of throwing gives an audible warning. A full meter gives a 1.5-second warning before grabbing begins. If no suitable large phantom is available, the meter stays full.
+At 50 points the blue ring appears and a nearby hostile large phantom roars. Each time a large phantom chooses an attack against an eligible player, the chance to throw equals the current meter percentage. Below 50 points it cannot throw. A failed roll falls back to swooping or transporting. The grab has a 1.5-second windup.
 
 ![The blue throw warning ring](docs/media/throw-warning.jpg)
 
@@ -57,17 +59,21 @@ A blue ring appears at 80 points. At 90, a nearby large phantom capable of throw
 - **Disengage:** with no hostile phantoms nearby, the meter drains by 10 points per second.
 - **Sleep or die:** clears the throw meter.
 
-During a throw, the meter stays full until release. A carried entity cannot directly melee its carrier; other attackers and passive retaliation such as Thorns still work. Killing the phantom releases its passenger, with fall distance calculated from the release point.
+During a throw, the meter stays at its triggering value until release. A carried entity cannot directly melee its carrier; other attackers and passive retaliation such as Thorns still work. Killing the phantom releases its passenger, with fall distance calculated from the release point.
+
+![A large phantom lifts and drops a player](docs/media/player-throw.webp)
+
+[Video with sound](docs/media/player-throw.mp4). This demonstration uses the Hard preset and 25 days without rest.
 
 ### Armor and falling
 
-Helmets contribute more protection against direct phantom attacks and carrying collisions. Chestplate, leggings, and boots contribute half their usual armor points; the helmet compensates for the missing contribution of matching-tier pieces. A complete matching set retains its total armor value. This weighting does not affect fall damage.
+Large phantoms use the same base attack as normal phantoms. Vanilla armor applies to every slot. A helmet halves direct phantom and carrying collision damage after armor, without affecting falls. Each damaging hit against a helmeted player adds 5 meter points for a normal phantom or 10 for a large one. A fully blocked attack only starts the meter.
 
-Normal uses a fixed throw height. Hard raises the release height according to the target's maximum health and fall protection. Water, terrain, Slow Falling, and changes after release can still affect the result.
+For players, the meter percentage at attack selection scales the target height after difficulty adjustments. At 75 points a 19-block throw becomes 14.25 blocks. Hard adjusts for maximum health and fall protection. Terrain, water, Slow Falling and changes after release can affect the result.
 
 ## Hearing accessibility
 
-Ground rings work independently of Hearing Accessibility. A player's ring appears at 80 points and disappears while being carried. Non-player throw targets show a ring once selected.
+Ground rings work independently of Hearing Accessibility. A player's ring appears at 50 points and disappears while being carried. Non-player throw targets show a ring once selected.
 
 Hearing Accessibility adds up to two unlabeled bars: your own meter and the highest meter among other players within 16 blocks. Zero-progress bars are hidden. Ground rings are dark blue for yourself and light blue for other targets. Bars use vanilla blue and white unless the optional matching resource pack is enabled.
 
@@ -75,7 +81,7 @@ Hearing Accessibility adds up to two unlabeled bars: your own meter and the high
 
 Use `/aste settings` to open the mod directory, or `/aste phantom` to open phantom settings directly. Players can change personal cues; operators can change server combat rules.
 
-Settings cover presets, large-phantom chance, throw height, meter growth, shields, armor contribution, attack weights, and transport range. Each built-in prey type has its own switch. Operators can add other mods' mobs by entity ID; players and phantoms cannot be added as hunting targets.
+Settings cover presets, large-phantom chance, throw height, meter growth, shields, attack weights, and transport range. Each built-in prey type has its own switch. Operators can add other mods' mobs by entity ID; players and phantoms cannot be added as hunting targets.
 
 The default preset follows world difficulty. Other presets are Passive, Easy, Normal, and Hard. Passive phantoms move and eat but do not hunt, attack, or retaliate. Peaceful world difficulty prevents natural phantom spawning.
 
@@ -98,7 +104,7 @@ The meter has a maximum of 100. Clearing it on death is separate from changing t
 <details>
 <summary>Installation and compatibility</summary>
 
-Version **0.1.0-alpha.10+26.3** requires **Minecraft Java 26.3**, **Java 25**, and **Fabric Loader 0.20.1 or a newer compatible version**. Install the matching JAR in the server's mods folder, or in a Fabric single-player instance. Required Fabric API modules are bundled. Joining players need neither the mod nor a resource pack.
+Use **0.1.0-alpha.14+26.3** for Minecraft Java 26.3 or **0.1.0-alpha.14+26.4** for 26.4. Both releases require **Java 25**, and **Fabric Loader 0.20.1 or a newer compatible version**. Install the matching JAR in the server's mods folder, or in a Fabric single-player instance. Required Fabric API modules are bundled. Joining players need neither the mod nor a resource pack.
 
 The optional [blue-bar resource pack](resourcepacks/phantom-blue-bars-26.3.zip) changes vanilla blue and white boss-bar textures, including bars used by other mods. Ground-ring colors work without it.
 
@@ -107,13 +113,15 @@ Killer Queen Creeper is optional. When installed together, both mods share the s
 </details>
 
 <details>
-<summary>Technical details and Alpha limitations</summary>
+<summary>Technical details and limitations</summary>
 
 Menu changes apply immediately and are saved to `config/phantom-rework.json`. Editing this file manually requires a server restart.
 
 Grabs use vanilla passenger synchronization and show a riding pose. Transport checks existing attack targets and vanilla target selectors, but does not yet cover every Brain AI relationship. Complex terrain, large multiplayer populations, and other mods' entities and armor require further testing.
 
 Operators can use `/aste phantom set <key> <value>`, `/aste phantom targets add <entity ID>`, and `/aste phantom targets remove <entity ID>`. `/aste phantom debug` provides test spawning, insomnia-statistic controls, and meter controls.
+
+Operators can choose Throw now or run `/aste phantom debug throw <height> [target]` (1–128 blocks). Your nearest idle large debug phantom within 64 blocks prioritizes your own visible debug zombies within 32 blocks of it, then the nearest eligible mob. Specify a player name or `@s` to test a player. The temporary meter shows requested height divided by full throw height, capped at 100%. The ground ring, roar, 1.5-second warning, shields and actual fall damage apply.
 
 Build with `./gradlew build`; JARs are written to `build/libs/`. Integration tests are built separately with `./gradlew smokeJar`. Run them only in an isolated test instance: they modify the world and stop the server on completion.
 

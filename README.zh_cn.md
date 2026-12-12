@@ -1,16 +1,16 @@
 # 幻翼重做 · Phantom Rework
 
-[English](README.md) · 简体中文
+[![Download on Modrinth](https://img.shields.io/badge/Download_on-Modrinth-00AF5C?style=for-the-badge&logo=modrinth&logoColor=white)](https://modrinth.com/mod/phantom-rework) [![Join Discord](https://img.shields.io/badge/Join-Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/EDyrpjbCv4) [![Star on GitHub](https://img.shields.io/badge/Star_on-GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/aste2d/phantom-rework) [![Support on Ko-fi](https://img.shields.io/badge/Support_on-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/aste2d)
 
-[![Download on Modrinth](https://img.shields.io/badge/Download_on-Modrinth-00AF5C?style=for-the-badge&logo=modrinth&logoColor=white)](https://modrinth.com/mod/phantom-rework) [![Join Discord](https://img.shields.io/badge/Join-Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/EDyrpjbCv4) [![Star on GitHub](https://img.shields.io/badge/Star_on-GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/aste2d/phantom-rework)
+![大幻翼抓取玩家](docs/media/cover-hq.webp)
 
 幻翼成为以腐肉为食的中立猎群。熬夜仍会让它们出现，但不会让它们主动攻击玩家。攻击幻翼、干扰捕猎或拿走它们正在吃的腐肉，会激怒整个猎群。大幻翼还会抓起目标投下，或把其他敌对生物搬到目标附近。
 
-**仅需服务端安装，原版客户端即可加入。** 当前为 Alpha 版本，支持 Minecraft Java 26.3 / Fabric。
+**仅需服务端安装，原版客户端即可加入。** 支持 Minecraft Java 26.3 和 26.4（Fabric）。
 
-![大幻翼抓取并投下玩家](docs/media/player-throw.webp)
+[观看有声录像](docs/media/cover-hq.mp4)。
 
-[观看有声录像](docs/media/player-throw.mp4)。演示使用困难预设、25 天未睡觉统计。
+[English](README.md) · 简体中文
 
 ## 中立猎群
 
@@ -27,6 +27,8 @@
 默认猎物包括僵尸、溺尸、尸壳、僵尸村民、僵尸猪灵、僵尸马、僵尸疣猪兽、僵尸鹦鹉螺和骆驼尸壳。头部装备和顶棚可以保护猎物，使其不被主动捕猎；主动挑衅后，这些保护不会阻止幻翼反击。
 
 ![幻翼进食腐肉](docs/media/feeding.webp)
+
+[观看高清有声录像](docs/media/feeding.mp4)
 
 幻翼接近掉落的腐肉并进食。
 
@@ -52,26 +54,30 @@
 
 玩家被幻翼直接攻击命中后开始积累投技进度，盾牌挡住这次攻击也会启动进度。此后，时间和玩家命中幻翼的攻击会增加进度；多只大幻翼共用同一份玩家进度。
 
-进度达到 80 点时，玩家脚下出现蓝色光点环。达到 90 点时，附近可执行投技的大幻翼会发出吼叫。满值后，大幻翼在抓取前保留 1.5 秒预警；如果附近没有可执行者，进度会保持满值。
+进度达到 50 点时，蓝色光环出现，附近的敌对大幻翼会吼叫预警。此后每次大幻翼向可抓取的玩家出招时，投技概率等于当前进度百分比。未抽中时按原权重选择俯冲或搬运。低于 50 点不会发动投技。抓取前仍有 1.5 秒反应时间。
 
 - **举盾：** 正面盾牌可以阻止抓取，并扣减投技进度。
 - **躲入遮挡：** 持续位于顶棚下会逐渐提高进度扣减速度；自然增长同时计算，不一定立即下降。
 - **脱离战斗：** 附近没有仇恨自己的幻翼时，进度每秒下降 10 点。
 - **睡觉或死亡：** 清空投技进度。
 
-投技开始后，进度保持满值，直到释放时清空。被携带者不能用普通近战直接攻击携带自己的幻翼；其他玩家仍可攻击它，荆棘等被动反伤也仍然有效。幻翼死亡会释放乘客，坠落伤害从释放位置重新计算。
+投技开始后，进度锁定在触发值，直到释放时清空。被携带者不能用普通近战直接攻击携带自己的幻翼；其他玩家仍可攻击它，荆棘等被动反伤也仍然有效。幻翼死亡会释放乘客，坠落伤害从释放位置重新计算。
 
 ![玩家的蓝色投技标记环](docs/media/throw-warning.jpg)
 
+![大幻翼抓取并投下玩家](docs/media/player-throw.webp)
+
+[观看有声录像](docs/media/player-throw.mp4)。演示使用困难预设、25 天未睡觉统计。
+
 ### 头盔与坠落保护
 
-幻翼直接攻击与携带时的碰撞伤害更侧重头盔防御。胸甲、护腿和靴子的护甲贡献减半，头盔补足同品级其他部位减少的贡献；穿着同品级整套护甲时，总护甲值不变。此规则不影响坠落伤害。
+大幻翼与普通幻翼使用相同的原版基础攻击力。所有部位按原版计算护甲。佩戴头盔的目标受到幻翼直接攻击或携带碰撞时，护甲结算后的伤害再减半，坠落伤害不变。戴头盔的玩家每次实际受到普通幻翼伤害增加 5 点投技进度，大幻翼增加 10 点。完全格挡只启动计量。
 
-普通预设使用固定投技高度。困难预设会根据目标最大生命值和摔落减伤提高释放高度，因此摔落缓冲不一定意味着更安全。水、地形、缓降等仍会影响实际落地结果。
+对玩家发动投技时，目标高度等于按难度计算的预计高度乘以出招时的进度百分比。例如预计高度为 19 格，进度为 75% 时，目标高度为 14.25 格。困难预设先按目标最大生命值和摔落减伤调整预计高度。地形、水、缓降等仍会影响实际落地结果。
 
 ## 提示与听力无障碍
 
-蓝色光点环不需要开启辅助功能。玩家投技进度达到 80 点后显示，被抓取时隐藏；非玩家生物被锁定为投技目标后即显示。
+蓝色光点环不需要开启辅助功能。玩家投技进度达到 50 点后显示，被抓取时隐藏；非玩家生物被锁定为投技目标后即显示。
 
 开启 **Hearing Accessibility** 后，最多显示两条无文字进度条：一条显示自身进度，另一条显示 16 格内其他玩家的最高进度。进度为零时隐藏。
 
@@ -83,7 +89,7 @@
 
 通过 `/aste settings` 进入模组目录，或使用 `/aste phantom` 直接打开幻翼设置。普通玩家可切换个人提示，OP 可修改服务器战斗规则。
 
-可调整预设、大幻翼概率、投技高度、进度增长、盾牌格挡、护甲权重、招式权重和搬运范围。每种内置猎物都可以单独开关，也可以通过实体 ID 添加其他模组的生物。玩家与幻翼不能加入主动捕猎列表。
+可调整预设、大幻翼概率、投技高度、进度增长、盾牌格挡、招式权重和搬运范围。每种内置猎物都可以单独开关，也可以通过实体 ID 添加其他模组的生物。玩家与幻翼不能加入主动捕猎列表。
 
 预设包括跟随游戏难度、被动生物、简单、普通和困难，默认跟随游戏难度。被动生物预设下，幻翼仍会活动和进食，但不捕猎、攻击或反击。世界和平难度下不会自然生成幻翼。
 
@@ -110,9 +116,9 @@
 <details>
 <summary>安装与兼容性</summary>
 
-当前版本为 **0.1.0-alpha.10+26.3**。
+Minecraft Java 26.3 请使用 **0.1.0-alpha.14+26.3**，26.4 请使用 **0.1.0-alpha.14+26.4**。
 
-需要 Minecraft Java **26.3**、Java **25** 和 Fabric Loader **0.20.1 或更新的兼容版本**。将对应模组 JAR 放入服务器或单人 Fabric 实例的 `mods` 目录。必要的 Fabric API 模块已内置，无须另装完整 Fabric API。多人服务器的客户端无需安装本模组，也不需要资源包才能使用其机制。
+需要 Java **25** 和 Fabric Loader **0.20.1 或更新的兼容版本**。将对应模组 JAR 放入服务器或单人 Fabric 实例的 `mods` 目录。必要的 Fabric API 模块已内置，无须另装完整 Fabric API。多人服务器的客户端无需安装本模组，也不需要资源包才能使用其机制。
 
 可选的 [蓝色进度条资源包](resourcepacks/phantom-blue-bars-26.3.zip) 放入客户端 `resourcepacks` 目录后启用。它会替换原版蓝色和白色进度条贴图，因此其他模组使用这两种颜色的进度条也会受到影响。光点颜色不依赖资源包。
 
@@ -125,9 +131,11 @@
 
 设置菜单修改立即生效，并保存到 `config/phantom-rework.json`。手动编辑配置文件需要重启服务器。
 
-抓取使用原版乘坐同步，被抓取者呈现乘坐姿态，没有自定义悬挂动画。搬运会检查生物已有攻击目标和原版目标选择器条件，但尚未覆盖所有 Brain AI 攻击关系。复杂地形、大量玩家，以及其他模组的生物和护甲仍需进一步验证。当前版本应按 Alpha 对待。
+抓取使用原版乘坐同步，被抓取者呈现乘坐姿态，没有自定义悬挂动画。搬运会检查生物已有攻击目标和原版目标选择器条件，但尚未覆盖所有 Brain AI 攻击关系。复杂地形、大量玩家，以及其他模组的生物和护甲仍需进一步验证。
 
 OP 可使用 `/aste phantom set <key> <value>` 修改参数，使用 `/aste phantom targets add <实体ID>` 和 `/aste phantom targets remove <实体ID>` 管理自定义猎物。调试入口为 `/aste phantom debug`，提供生成测试幻翼、修改未睡觉天数和投技进度等功能。
+
+OP 可在调试菜单选择“立即投技”，或使用 `/aste phantom debug throw <高度> [目标]`。高度为 1–128 格。选择自己在 64 格内生成的最近空闲调试大幻翼。默认在它能看见的 32 格范围内优先抓取自己生成的调试僵尸，然后选择最近的可抓取生物。指定玩家名或 `@s` 可测试玩家。玩家临时显示“指定高度 ÷ 满进度预计高度”的进度条，最高 100%。锁定期间显示脚下光环，保留吼叫、1.5 秒预警、盾挡和真实摔落伤害。
 
 源码使用 `./gradlew build` 构建，输出位于 `build/libs/`。集成测试使用 `./gradlew smokeJar` 单独构建，只能在独立测试实例运行；测试会修改世界并在结束后关闭服务器。不要将测试 JAR 或 `-sources.jar` 安装到正式服务器。
 

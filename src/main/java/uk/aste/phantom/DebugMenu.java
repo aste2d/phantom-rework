@@ -1,6 +1,11 @@
 package uk.aste.phantom;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import java.util.Comparator;
 import java.util.UUID;
@@ -45,6 +50,12 @@ public final class DebugMenu {
                             meter.active = meter.progress > 0;
                             return open(player);
                         })))
+                .then(Commands.literal("throw").then(Commands.argument("height", IntegerArgumentType.integer(1, 128))
+                        .executes(ctx -> throwNow(ctx.getSource().getPlayerOrException(),
+                                IntegerArgumentType.getInteger(ctx, "height"), null))
+                        .then(Commands.argument("target", EntityArgument.entity())
+                                .executes(ctx -> throwNow(ctx.getSource().getPlayerOrException(),
+                                        IntegerArgumentType.getInteger(ctx, "height"), EntityArgument.getEntity(ctx, "target"))))))
                 .then(Commands.literal("anger").executes(ctx -> {
                     var player = ctx.getSource().getPlayerOrException();
                     var nearest = player.level().getEntitiesOfClass(Phantom.class, player.getBoundingBox().inflate(64),
@@ -77,6 +88,42 @@ public final class DebugMenu {
         return root.then(spawn);
     }
 
+    private static boolean throwable(Phantom carrier, LivingEntity target) {
+        if (target.level() != carrier.level() || target.distanceToSqr(carrier) > 32 * 32
+                || !PackLogic.canGrab(target) || !carrier.hasLineOfSight(target)) return false;
+        if (target instanceof ServerPlayer player)
+            return !player.isSleeping() && !player.getAbilities().flying && ThrowMeter.of(player).carrier == null;
+        return target instanceof Mob mob && !(mob.getNavigation() instanceof FlyingPathNavigation);
+    }
+
+    static int throwNow(ServerPlayer owner, int height, Entity requested) {
+        boolean zh = zh(owner);
+        var level = owner.level();
+        var carrier = level.getEntitiesOfClass(Phantom.class, owner.getBoundingBox().inflate(64),
+                p -> p.isAlive() && !p.isPassenger() && !p.isVehicle() && !p.isNoAi()
+                        && p.distanceToSqr(owner) <= 64 * 64 && p.entityTags().contains(OWNER_TAG + owner.getUUID())
+                        && PhantomState.of(p).large && !PhantomState.of(p).special())
+                .stream().min(Comparator.comparingDouble(owner::distanceToSqr)).orElse(null);
+        if (carrier == null) {
+            owner.sendSystemMessage(Component.literal(zh ? "64 格内没有你生成的空闲调试大幻翼。" : "No idle large debug phantom of yours within 64 blocks."));
+            return 0;
+        }
+        // The one-click action never picks an unsuspecting player. Use a name or @s to test a player.
+        Entity target = requested != null ? requested : level.getEntitiesOfClass(Mob.class,
+                carrier.getBoundingBox().inflate(32), mob -> throwable(carrier, mob))
+                .stream().min(Comparator.comparingInt((Mob mob) ->
+                        mob.getType() == EntityTypes.ZOMBIE && mob.entityTags().contains(OWNER_TAG + owner.getUUID()) ? 0 : 1)
+                        .thenComparingDouble(carrier::distanceToSqr)).orElse(null);
+        if (!(target instanceof LivingEntity living) || !throwable(carrier, living)) {
+            owner.sendSystemMessage(Component.literal(zh ? "需要幻翼 32 格内可见、可抓取的非飞行目标。玩家请指定名字或 @s。" : "Choose a visible, grounded target within 32 blocks of the phantom. Specify a player by name or @s."));
+            return 0;
+        }
+        PhantomState.of(carrier).debugThrow(carrier, living, height);
+        owner.sendSystemMessage(Component.literal(zh ? "已锁定 " : "Throw locked on ").append(living.getDisplayName())
+                .append(" · " + height + (zh ? " 格" : " blocks")));
+        return 1;
+    }
+
     private static boolean zh(ServerPlayer player) { return player.clientInformation().language().startsWith("zh"); }
     private static Component button(String label, String command) {
         return Component.literal(label).withStyle(style -> style.withColor(ChatFormatting.AQUA)
@@ -107,6 +154,12 @@ public final class DebugMenu {
         player.sendSystemMessage(Component.literal((zh ? "投技进度：" : "Throw progress: ") + Math.round(ThrowMeter.of(player).progress) + "  ")
                 .append(button("[0] ", "progress 0")).append(button("[50] ", "progress 50"))
                 .append(button("[90] ", "progress 90")).append(button("[100]", "progress 100")));
+        player.sendSystemMessage(Component.literal(zh ? "立即投技（调试僵尸优先） " : "Throw now (debug zombies first) ")
+                .append(button("[8] ", "throw 8")).append(button("[16] ", "throw 16"))
+                .append(button("[19] ", "throw 19")).append(button("[32] ", "throw 32"))
+                .append(Component.literal(zh ? "[设置高度和目标]" : "[Height & target]").withStyle(style -> style.withColor(ChatFormatting.AQUA)
+                        .withClickEvent(new ClickEvent.SuggestCommand("/aste phantom debug throw ")))));
+        player.sendSystemMessage(Component.literal(zh ? "高度 1–128 格，后接可选玩家名或 @s。会造成真实摔落伤害。" : "1–128 blocks, optionally followed by a player name or @s. Real fall damage.").withStyle(ChatFormatting.GRAY));
         player.sendSystemMessage(button(zh ? "[激怒最近幻翼] " : "[Provoke nearest phantom] ", "anger")
                 .copy().append(button(zh ? "[清除自己的调试生物]" : "[Clear your debug mobs]", "clear")));
         player.sendSystemMessage(Component.literal(zh ? "[返回幻翼设置]" : "[Back to phantom settings]").withStyle(style -> style.withColor(ChatFormatting.AQUA)
