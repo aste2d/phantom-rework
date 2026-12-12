@@ -61,9 +61,14 @@ public final class ThrowMeter {
         carrier = null;
     }
 
+    public boolean debugLocked(ServerPlayer player) {
+        return carrier != null && player.level().getEntity(carrier) instanceof net.minecraft.world.entity.monster.Phantom phantom
+                && PhantomState.of(phantom).debugThrowing(player);
+    }
+
     public void tick(ServerPlayer player) {
         if (!player.isAlive() || player.isSleeping() || player.isCreative() || player.isSpectator()
-                || Settings.difficulty(player.level()) <= 0) {
+                || (Settings.difficulty(player.level()) <= 0 && !debugLocked(player))) {
             clear();
             return;
         }

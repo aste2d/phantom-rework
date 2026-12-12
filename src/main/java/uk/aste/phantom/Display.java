@@ -21,7 +21,8 @@ public final class Display {
         return target.position().add(radius * Math.cos(angle), .06, radius * Math.sin(angle));
     }
     public static boolean playerMarked(ServerPlayer player) {
-        return ThrowMeter.of(player).progress >= ThrowMeter.WARNING && !(player.getVehicle() instanceof Phantom);
+        var meter = ThrowMeter.of(player);
+        return (meter.progress >= ThrowMeter.WARNING || meter.debugLocked(player)) && !(player.getVehicle() instanceof Phantom);
     }
     public static boolean mobMarked(Phantom carrier, LivingEntity target) {
         var state = PhantomState.of(carrier);
@@ -50,9 +51,11 @@ public final class Display {
             }
             if (server.getTickCount() % 4 != 0) continue;
             double progress = ThrowMeter.of(player).progress;
-            if (!player.entityTags().contains(HEARING_TAG)) { remove(player.getUUID()); continue; }
+            boolean hearing = player.entityTags().contains(HEARING_TAG);
+            if (!hearing && !ThrowMeter.of(player).debugLocked(player)) { remove(player.getUUID()); continue; }
             Bars pair = bars.computeIfAbsent(player.getUUID(), id -> new Bars(bar(BossEvent.BossBarColor.BLUE), bar(BossEvent.BossBarColor.WHITE)));
             show(pair.own, player, progress);
+            if (!hearing) { pair.nearby.removeAllPlayers(); continue; }
             double nearby = player.level().players().stream().filter(other -> other != player && other.distanceToSqr(player) <= 16 * 16)
                     .mapToDouble(other -> ThrowMeter.of(other).progress).max().orElse(0);
             show(pair.nearby, player, nearby);

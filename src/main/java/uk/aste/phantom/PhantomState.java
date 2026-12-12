@@ -40,6 +40,7 @@ public final class PhantomState {
     private boolean unsafeLanding;
     private long nextLanding;
     private double throwHeight;
+    private long debugUntil;
 
     public static PhantomState of(Phantom phantom) { return ((PhantomAccess) phantom).phantomRework$state(); }
     public static void roar(Phantom phantom) { phantom.playSound(SoundEvents.PHANTOM_SWOOP, 3f, .65f); }
@@ -55,7 +56,8 @@ public final class PhantomState {
         LargeHealth.initialize(phantom, null);
         beforeMotion = phantom.getDeltaMovement();
         long now = level.getGameTime();
-        if (Settings.difficulty(level) <= 0) {
+        if (debugUntil != 0 && now >= debugUntil) { finish(phantom); return; }
+        if (Settings.difficulty(level) <= 0 && debugUntil == 0) {
             enemies.clear();
             phantom.setTarget(null);
             if (action == Action.THROW || action == Action.TRANSPORT) finish(phantom);
@@ -139,6 +141,21 @@ public final class PhantomState {
         retryAt = phantom.level().getGameTime() + 30;
     }
 
+    public boolean debugThrowing(ServerPlayer player) {
+        return debugUntil != 0 && isThrowing(player);
+    }
+
+    void debugThrow(Phantom phantom, LivingEntity target, int height) {
+        begin(phantom, Action.THROW, target, target);
+        debugUntil = phantom.level().getGameTime() + 20 * 90;
+        throwHeight = height;
+        if (target instanceof ServerPlayer player) {
+            var meter = ThrowMeter.of(player);
+            meter.active = true;
+            meter.progress = Math.min(100, height * 100.0 / ThrowHeight.forTarget(player));
+        }
+    }
+
     private void begin(Phantom phantom, Action selected, LivingEntity target, LivingEntity enemy) {
         action = selected;
         subject = target.getUUID();
@@ -184,8 +201,10 @@ public final class PhantomState {
         }
         var entity = level.getEntity(subject);
         if (!(entity instanceof LivingEntity target) || !PackLogic.eligible(target)) { finish(phantom); return; }
-        if (action == Action.THROW && target instanceof ServerPlayer player && ThrowMeter.of(player).progress < ThrowMeter.WARNING) {
-            resetAction(phantom);
+        if (action == Action.THROW && target instanceof ServerPlayer player && (player.isSleeping()
+                || !phantom.getUUID().equals(ThrowMeter.of(player).carrier)
+                || (debugUntil == 0 && ThrowMeter.of(player).progress < ThrowMeter.WARNING))) {
+            finish(phantom);
             return;
         }
         if (warningTicks > 0) {
@@ -335,6 +354,7 @@ public final class PhantomState {
 
     private void resetAction(Phantom phantom) {
         action = Action.NONE;
+        debugUntil = 0;
         subject = null;
         opponent = null;
         food = null;
@@ -355,6 +375,7 @@ public final class PhantomState {
         if (opponent != null) child.putString("opponent", opponent.toString());
         child.putInt("warning", warningTicks);
         child.putDouble("throw_height", throwHeight);
+        if (debugUntil != 0) child.putLong("debug_until", debugUntil);
         var list = child.childrenList("enemies");
         enemies.forEach((id, time) -> {
             var entry = list.addChild();
@@ -373,6 +394,7 @@ public final class PhantomState {
             action = Action.valueOf(child.getStringOr("action", "NONE"));
             subject = UUID.fromString(child.getStringOr("subject", ""));
             opponent = UUID.fromString(child.getStringOr("opponent", ""));
+            debugUntil = action == Action.THROW ? child.getLongOr("debug_until", 0) : 0;
             warningTicks = child.getIntOr("warning", 0);
             throwHeight = Math.max(0, child.getDoubleOr("throw_height", 0));
         } catch (IllegalArgumentException ignored) { action = Action.NONE; }

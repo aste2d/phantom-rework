@@ -135,6 +135,8 @@
 
 OP 可使用 `/aste phantom set <key> <value>` 修改参数，使用 `/aste phantom targets add <实体ID>` 和 `/aste phantom targets remove <实体ID>` 管理自定义猎物。调试入口为 `/aste phantom debug`，提供生成测试幻翼、修改未睡觉天数和投技进度等功能。
 
+OP 可在调试菜单选择“立即投技”，或使用 `/aste phantom debug throw <高度> [目标]`。高度为 1–128 格。选择自己在 64 格内生成的最近空闲调试大幻翼。默认在它能看见的 32 格范围内优先抓取自己生成的调试僵尸，然后选择最近的可抓取生物。指定玩家名或 `@s` 可测试玩家。玩家临时显示“指定高度 ÷ 满进度预计高度”的进度条，最高 100%。锁定期间显示脚下光环，保留吼叫、1.5 秒预警、盾挡和真实摔落伤害。
+
 源码使用 `./gradlew build` 构建，输出位于 `build/libs/`。集成测试使用 `./gradlew smokeJar` 单独构建，只能在独立测试实例运行；测试会修改世界并在结束后关闭服务器。不要将测试 JAR 或 `-sources.jar` 安装到正式服务器。
 
 </details>

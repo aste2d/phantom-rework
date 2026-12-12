@@ -121,6 +121,8 @@ Grabs use vanilla passenger synchronization and show a riding pose. Transport ch
 
 Operators can use `/aste phantom set <key> <value>`, `/aste phantom targets add <entity ID>`, and `/aste phantom targets remove <entity ID>`. `/aste phantom debug` provides test spawning, insomnia-statistic controls, and meter controls.
 
+Operators can choose Throw now or run `/aste phantom debug throw <height> [target]` (1–128 blocks). Your nearest idle large debug phantom within 64 blocks prioritizes your own visible debug zombies within 32 blocks of it, then the nearest eligible mob. Specify a player name or `@s` to test a player. The temporary meter shows requested height divided by full throw height, capped at 100%. The ground ring, roar, 1.5-second warning, shields and actual fall damage apply.
+
 Build with `./gradlew build`; JARs are written to `build/libs/`. Integration tests are built separately with `./gradlew smokeJar`. Run them only in an isolated test instance: they modify the world and stop the server on completion.
 
 </details>

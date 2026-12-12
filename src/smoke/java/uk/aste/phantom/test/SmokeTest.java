@@ -233,11 +233,22 @@ public final class SmokeTest implements ModInitializer {
             require(player.getStats().getValue(death) == 0, "Other vanilla death statistics still reset");
         }
     }
-    private static void checkCombat(MinecraftServer server) throws Exception {
+    private static int execute(String command, net.minecraft.commands.CommandSourceStack source) {
+        int[] result = {-1};
+        source.getServer().getCommands().performPrefixedCommand(
+                source.withCallback((ok, value) -> result[0] = ok ? value : 0), command);
+        return result[0];
+    }
+
+    private void checkCombat(MinecraftServer server) throws Exception {
         var level = server.overworld();
         Settings.set("difficulty", 3);
         var profile = new GameProfile(UUID.randomUUID(), "HelmetProbe");
-        var player = new ServerPlayer(server, level, profile, ClientInformation.createDefault());
+        var player = new ServerPlayer(server, level, profile, ClientInformation.createDefault()) {
+            @Override public net.minecraft.server.permissions.PermissionSet permissions() {
+                return net.minecraft.server.permissions.PermissionSet.ALL_PERMISSIONS;
+            }
+        };
         player.connection = new ServerGamePacketListenerImpl(server, new Connection(PacketFlow.SERVERBOUND), player, CommonListenerCookie.createInitial(profile, false)) {
             @Override public boolean hasClientLoaded() { return true; }
         };
@@ -332,6 +343,41 @@ public final class SmokeTest implements ModInitializer {
             state.finish(phantom);
             meter.attacked();
         }
+        meter.clear();
+        phantom.setTarget(null);
+        phantom.setPos(8, 201, 8);
+        player.setPos(8, 200, 8);
+        control.setPos(9, 200, 8);
+        var source = player.createCommandSourceStack();
+        require(execute("aste phantom debug throw 8 @s", source) == 0, "Natural phantom cannot be commandeered");
+        phantom.addTag("phantom_rework.debug." + player.getUUID());
+        require(execute("aste phantom debug throw 8 @s", source) == 1, "Debug command selects player");
+        meter.tick(player);
+        require(meter.debugLocked(player) && Display.playerMarked(player) && state.warningTicks == 30
+                && Math.abs(meter.progress - 800.0 / 83) < .001 && height.getDouble(state) == 8,
+                "Low throw has ring, height-based meter and full windup");
+        require(execute("aste phantom debug throw 19", source) == 0, "Busy carrier cannot restart");
+        for (int tick = 0; tick < 30; tick++) state.tick(phantom);
+        require(state.warningTicks == 0 && !player.isPassenger(), "Complete warning before pickup");
+        phantom.setPos(player.position());
+        state.tick(phantom);
+        require(player.getVehicle() == phantom && !Display.playerMarked(player) && meter.debugLocked(player),
+                "Real pickup hides ring and retains meter");
+        state.finish(phantom);
+        require(!player.isPassenger() && meter.progress == 0 && !meter.debugLocked(player), "Release clears HUD and lock");
+        phantom.setPos(8, 201, 8);
+        var bat = spawn(level, EntityTypes.BAT, 8, 201, 8);
+        var debugZombie = spawn(level, EntityTypes.ZOMBIE, 13, 200, 8);
+        debugZombie.addTag("phantom_rework.debug." + player.getUUID());
+        require(execute("aste phantom debug throw 32", source) == 1 && Display.mobMarked(phantom, debugZombie)
+                && !Display.mobMarked(phantom, control), "Owned debug zombie beats closer natural zombie");
+        state.finish(phantom);
+        debugZombie.discard();
+        require(execute("aste phantom debug throw 19", source) == 1 && Display.mobMarked(phantom, control)
+                && !Display.mobMarked(phantom, bat) && height.getDouble(state) == 19, "Ground mob marked, flying target skipped");
+        state.finish(phantom);
+        require(!Display.mobMarked(phantom, control), "Mob marker clears after release");
+        bat.discard();
         phantom.discard();
         control.discard();
         System.out.println("PHANTOM_COMBAT_OK");
@@ -683,26 +729,26 @@ public final class SmokeTest implements ModInitializer {
         require(Math.abs(player.getHealth() - 17) < .001, "Phantom damage follows explicit Hard difficulty in world Peaceful");
         server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
         Settings.set("difficulty", -1);
-        var commands = dispatcher;
+
         var source = player.createCommandSourceStack();
-        commands.execute("aste phantom debug days 103", source);
+        execute("aste phantom debug days 103", source);
         require(player.getStats().getValue(net.minecraft.stats.Stats.CUSTOM.get(net.minecraft.stats.Stats.TIME_SINCE_REST)) == 103 * 24000,
                 "Debug days command updates the native rest statistic");
-        require(commands.execute("aste phantom debug spawn pack", source) == 3, "Debug pack creates three phantoms immediately");
+        require(execute("aste phantom debug spawn pack", source) == 3, "Debug pack creates three phantoms immediately");
         var debugPack = level.getEntitiesOfClass(Phantom.class, player.getBoundingBox().inflate(128),
                 p -> p.entityTags().contains("phantom_rework.debug." + player.getUUID()));
         require(debugPack.stream().filter(p -> PhantomState.of(p).large).count() == 1
                         && debugPack.stream().map(p -> PhantomState.of(p).pack).distinct().count() == 1
                         && debugPack.stream().allMatch(p -> PhantomState.of(p).enemies.isEmpty()),
                 "Debug pack is neutral with two normal and one large sharing a pack");
-        commands.execute("aste phantom debug progress 90", source);
+        execute("aste phantom debug progress 90", source);
         require(meter.progress == 90 && meter.active, "Debug progress updates the player's active meter");
-        require(commands.execute("aste phantom debug clear", source) == 3 && phantom.isAlive(),
+        require(execute("aste phantom debug clear", source) == 3 && phantom.isAlive(),
                 "Debug cleanup preserves untagged phantoms");
-        commands.execute("aste phantom debug progress 0", source);
+        execute("aste phantom debug progress 0", source);
         require(meter.progress == 0 && !meter.active, "Debug zero clears the progress cycle");
-        require(commands.execute("aste phantom debug spawn fall_zombie", source) == 1, "Debug Feather Falling zombie spawns");
-        require(commands.execute("aste phantom debug spawn max_fall_zombie", source) == 1, "Debug maximum-health zombie spawns");
+        require(execute("aste phantom debug spawn fall_zombie", source) == 1, "Debug Feather Falling zombie spawns");
+        require(execute("aste phantom debug spawn max_fall_zombie", source) == 1, "Debug maximum-health zombie spawns");
         var testZombies = level.getEntitiesOfClass(net.minecraft.world.entity.monster.zombie.Zombie.class, player.getBoundingBox().inflate(128),
                 entity -> entity.entityTags().contains("phantom_rework.debug." + player.getUUID()));
         require(testZombies.size() == 2, "Both debug zombies are owned by the operator");
@@ -716,7 +762,7 @@ public final class SmokeTest implements ModInitializer {
                 require(testZombie.getMaxHealth() == ((net.minecraft.world.entity.ai.attributes.RangedAttribute)net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH.value()).getMaxValue()
                         && testZombie.getHealth() == testZombie.getMaxHealth(), "Maximum-health zombie is at the native attribute limit and fully healed");
         }
-        require(commands.execute("aste phantom debug clear", source) == 2, "Debug cleanup removes both test zombies");
+        require(execute("aste phantom debug clear", source) == 2, "Debug cleanup removes both test zombies");
         player.remove(Entity.RemovalReason.DISCARDED);
     }
 }
